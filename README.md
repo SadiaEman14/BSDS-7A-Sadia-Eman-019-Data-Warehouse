@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Student** | Sadia Eman Abdul Ghafoor |
+| **Submitted To** | Sir Usmar Haider |
+| **Submitted By** | Sadia Eman Abdul Ghafoor |
 | **Roll No** | Su92-BSDSM-F23-019 |
 | **Section** | BSDS-7A |
-| **Submitted to** | Sir Usmar Haider |
 | **Course** | Data Warehousing & Business Intelligence |
 
 This repository contains my course assignments. Each week has its own folder.
