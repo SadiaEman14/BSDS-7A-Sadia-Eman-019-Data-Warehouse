@@ -14,6 +14,7 @@ This repository contains my course assignments. Each week has its own folder.
 
 - [Week 1: Introduction to DW & BI](#week-1-introduction-to-dw--bi)
 - [Week 2: DW lifecycle and architecture (PakFreight)](#week-2-dw-lifecycle-and-architecture-pakfreight)
+- [Week 3: Fact and dimension tables (PakFreight)](#week-3-fact-and-dimension-tables-pakfreight)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [Tools used](#tools-used)
@@ -147,6 +148,81 @@ One case, **PakFreight**, runs through all five tasks. Marine, rail and road eac
 - Task 4: the M code was written with the assistant's help and pasted into Power BI Desktop (Advanced Editor), where I ran it myself, and the validation numbers above come from that report.
 - Task 2: scenario 9 (a manufacturer with six marts that cannot be reconciled) is classified as Hybrid, because the marts need an integrated layer on top.
 
+## Week 3: Fact and dimension tables (PakFreight)
+
+The **PakFreight** case continues from Week 2: the flat `Shipments_Unified` table (34 rows, 578,650 kg, PKR 4,808,000) is split into one fact table and five dimensions, and the totals do not move. Every task is a separate Jupyter notebook, and the brief's Excel workbook is included too.
+
+| Task | Topic | File |
+|---|---|---|
+| 1 | Fact, dimension, degenerate or drop? | [`Task01`](Week-03/Task-01.ipynb) |
+| 2 | Declare the grain | [`Task02`](Week-03/Task-02.ipynb) |
+| 3 | Additivity audit | [`Task03`](Week-03/Task-03.ipynb) |
+| 4 | Build `DimCity` | [`Task04`](Week-03/Task-04.ipynb) |
+| 5 | The other four dimensions | [`Task05`](Week-03/Task-05.ipynb) |
+| 6 | Build `FactShipment` | [`Task06`](Week-03/Task-06.ipynb) |
+| 7 | Reconcile | [`Task07`](Week-03/Task-07.ipynb) |
+| Lab | The same star, built in Python (as allowed by sir) | [`Lab-PowerBI-Python`](Week-03/Lab-PowerBI-Python.ipynb), tables saved in [`star/`](Week-03/star/) |
+| Workbook | All seven tasks in the brief's workbook, T7 reads **13 / 13** | [`W3_Star_su92-bsdsm-f23-019.xlsx`](Week-03/W3_Star_su92-bsdsm-f23-019.xlsx) |
+
+### Task 1: Fact, dimension, degenerate or drop?
+- Classified the 12 requested columns: **3 facts** (`Days_Late`, `Container_Count`, `Fuel_Surcharge_PKR`), **5 dimension attributes**, **1 degenerate dimension** (`Invoice_Number`) and **3 not stored** (`Discount_Percent`, `Cost_Per_Tonne_KM`, `Row_Inserted_Timestamp`), with the table and a one-line reason for each.
+- The four tricky ones: the two ratios look like measurements but are not safe to sum, `Truck_Registration_No` looks like a degenerate key but earns its own `DimTruck`, and the timestamp is ETL audit data.
+- Proved the ratio trap on the real data: the average of a per-row ratio is **8.06**, the ratio of two sums is **8.31** (a gap of 3.08%).
+
+### Task 2: Declare the grain
+- Grain of `FactShipment`: **One row per shipment leg dispatched by PakFreight, from one origin location to one destination location.** No "and", and the 34 rows carry 34 distinct `ShipmentID` values.
+- Four new processes: fuel purchases (transaction), driver duty hours (transaction), customer complaints (**accumulating snapshot** with a **bridge table**) and daily stock at Lahore Dry Port (**periodic snapshot**, semi-additive).
+- Reproduced the analyst's mistake: duplicating one `RD-501` row gives 35 rows and 585,150 kg (+6,500). He should have used a bridge table, and T7 check 1 catches it first.
+
+### Task 3: Additivity audit
+- Classified ten measures: 4 additive, 2 semi-additive (not across time) and 4 non-additive. For the non-additive ones the numerator and denominator are stored instead, and `AverageWeightPerShipment` is deleted.
+- The board slide gets **8.31** (what a kilogram of freight really cost). The 8.06 measures the typical leg, not the typical kilogram.
+- Roll-up test: summing cost and weight by mode and dividing gives 8.309 exactly, while averaging the three mode ratios gives 8.15 (wrong).
+
+### Task 4: Build DimCity
+- Conformed the **23 raw location strings into 14 cities** and added the reserved `-1` Unknown row. Karachi (5 strings) is `CityKey` 1.
+- **Gwadar is in Balochistan.** Mapped to Sindh, Sindh / Marine reads 206,500 kg instead of 169,000, and the national total still reconciles, so nothing warns you. **Islamabad is its own territory (ICT)**, not Punjab.
+- Answered the three judgement questions (merging a facility into its city, a blank province, and a new unmapped spelling).
+
+### Task 5: The other four dimensions
+- **The trap:** Remove Duplicates on the raw Origin and Destination gives **30** pairs. Conform to city keys first, then remove duplicates, and it gives **20** routes.
+- `DimRoute` (20 + `-1`), `DimMode` (3 + `-1`), `DimStatus` (3 + `-1`) and `DimDate` (**28 rows**, 12 days with shipments and 16 quiet days).
+- The average daily tonnage is **20,666 kg** over the real 28-day calendar, not 48,221 kg over the 12 active days.
+
+### Task 6: Build FactShipment
+- Ten columns: six integer keys, `ShipmentID` as the degenerate key and three measures. The keys come from left joins to the dimensions, never typed, and no descriptive text crosses into the fact.
+- **Validation:** 34 rows, 578,650 kg, PKR 4,808,000, 34 legs, no row on a `-1` key and no orphan key.
+
+### Task 7: Reconcile
+- All **13 checks pass**. I also broke the model on purpose (Gwadar in Karachi, raw-text dedupe, a duplicated row, an averaged ratio) to show that the right checks turn red.
+
+| Check | Result |
+|---|---|
+| Fact rows | 34 |
+| Total weight | 578,650 kg |
+| Total freight | PKR 4,808,000 |
+| `DimCity` / `DimRoute` / `DimDate` | 14 / 20 / 28 (plus Unknown) |
+| Sindh / Marine | 169,000 kg |
+| Punjab / Road | 44,100 kg |
+| Sindh, all modes | 484,350 kg |
+| Fact rows on an Unknown key | 0 |
+| Cost per kg | PKR 8.31 |
+
+- The Khyber Pakhtunkhwa row of the province x mode matrix is zero because it is built on the origin city. PakFreight moved **61,900 kg into** Peshawar and Abbottabad, so "KP is not part of our network" would be false. This is a role-playing dimension.
+- **What no check catches:** swapping two cities of the same province (Sukkur and Hyderabad) still gives 13 / 13. Reconciliation proves arithmetic, never meaning.
+
+### Lab: the star in Python
+- Sir allowed the Power BI lab to be done in Python. The lab notebook builds the five dimensions and `FactShipment`, checks the six relationships (many-to-one, exactly one inactive), defines the five measures (`Cost per KG` is a `DIVIDE` of two sums), builds the matrix and runs the 13 checks. The tables are saved in `star/`.
+- **Bonus (role-playing dimension):** the destination view gives Khyber Pakhtunkhwa 61,900 kg, with one `DimCity` used twice (Option A) and with a second physical role table (Option B). I choose Option A: one conforming map, at the cost of an extra measure.
+- The lab was done in Python and not in Power BI Desktop, so there is no `.pbix` file for Week 3.
+
+### Assumptions I made (Week 3)
+- T4: `IsPortCity` is **Yes** only for the seaport cities (Karachi, Gwadar). A dry port is not a seaport.
+- T4: `Region` uses four values (South, Central, North, West), and `CityKey` is minted in the order of first appearance in the conforming map.
+- T5: `DistanceBand` is not in the source data. I assumed Short under 300 km, Medium 300 to 900 km and Long over 900 km (approximate road distance). 5 February (Kashmir Day) is the only holiday in `DimDate`.
+- T2 and T3: the figures for the new processes (six cargo categories, the stock numbers) are assumed, only to show the behaviour.
+- The notebooks and the workbook formulas were written with the assistant's help, and I ran them myself. The numbers above come from my runs.
+
 ---
 
 ## Repository structure
@@ -170,42 +246,65 @@ Data-Warehouse/
 │       ├── Finished-Report.png
 │       ├── Model-View.png
 │       └── Region-Fix.png
-└── Week-02/
+├── Week-02/
+│   ├── Task-01.ipynb
+│   ├── Task-02.ipynb
+│   ├── Task-03.ipynb
+│   ├── Task-04.ipynb
+│   ├── Task-05.ipynb
+│   ├── DWBI_W2_su92-bsdsm-f23-019-Task-04.pbix
+│   ├── PakFreight_Activity_su92-bsdsm-f23-019.xlsx
+│   ├── data/
+│   │   ├── marine_shipments.csv
+│   │   ├── rail_shipments.xlsx
+│   │   └── road_shipments.csv
+│   └── Images/
+│       ├── dependent.drawio.png
+│       ├── independent.drawio.png
+│       ├── inmon_cif.drawio.png
+│       ├── kimball_bus.drawio.png
+│       ├── T4_column_profile.png
+│       ├── T4_column_profile_2.png
+│       ├── T4_marine_steps.png
+│       ├── T4_rail_steps.png
+│       ├── T4_road_steps.png
+│       ├── T4_shipments_steps.png
+│       └── T4_validation_cards.png
+└── Week-03/
+    ├── README.md
     ├── Task-01.ipynb
     ├── Task-02.ipynb
     ├── Task-03.ipynb
     ├── Task-04.ipynb
     ├── Task-05.ipynb
-    ├── DWBI_W2_su92-bsdsm-f23-019-Task-04.pbix
-    ├── PakFreight_Activity_su92-bsdsm-f23-019.xlsx
+    ├── Task-06.ipynb
+    ├── Task-07.ipynb
+    ├── Lab-PowerBI-Python.ipynb
+    ├── W3_Star_su92-bsdsm-f23-019.xlsx
     ├── data/
-    │   ├── marine_shipments.csv
-    │   ├── rail_shipments.xlsx
-    │   └── road_shipments.csv
-    └── Images/
-        ├── dependent.drawio.png
-        ├── independent.drawio.png
-        ├── inmon_cif.drawio.png
-        ├── kimball_bus.drawio.png
-        ├── T4_column_profile.png
-        ├── T4_column_profile_2.png
-        ├── T4_marine_steps.png
-        ├── T4_rail_steps.png
-        ├── T4_road_steps.png
-        ├── T4_shipments_steps.png
-        └── T4_validation_cards.png
+    │   ├── Shipments_Unified.csv
+    │   ├── raw_locations.csv
+    │   └── PakFreight_W3_StarBuilder_STUDENT.xlsx
+    └── star/
+        ├── FactShipment.csv
+        ├── DimDate.csv
+        ├── DimCity.csv
+        ├── DimRoute.csv
+        ├── DimMode.csv
+        ├── DimStatus.csv
+        └── CityMap_conformed.csv
 ```
 
 ## How to run
 
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01` or `Week-02`), so the paths `data/` and `Images/` work.
-2. Install the requirements: `pip install pandas openpyxl jupyter`
+1. Clone the repository and open the notebooks from inside their week folder (`Week-01`, `Week-02` or `Week-03`), so the paths `data/` and `Images/` work.
+2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
 3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week.
+4. Week 1 and Week 2 only: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week. Week 3 needs no Power BI, everything runs in Python.
 
 ## Tools used
 
-- Python 3, pandas, openpyxl, Jupyter Notebook
+- Python 3, pandas, matplotlib, openpyxl, Jupyter Notebook
 - Excel (formulas for the Week 2 staging sheets)
 - Power BI Desktop (Power Query, M code, Model view, Report view)
 - draw.io for the architecture diagrams
