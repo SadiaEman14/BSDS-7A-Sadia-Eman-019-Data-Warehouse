@@ -8,7 +8,7 @@
 | **Section** | BSDS-7A |
 | **Course** | Data Warehousing & Business Intelligence |
 
-Week 2 ended with one flat table, `Shipments_Unified` (34 rows, 578,650 kg, PKR 4,808,000). This week the **PakFreight** case splits it into **one fact table and five dimensions**, and the totals must not move by a single kilogram. Every task is a separate Jupyter notebook with my own tables, charts and explanations, and the brief's Excel workbook is included too.
+The **PakFreight** case continues from Week 2: the flat `Shipments_Unified` table (34 rows, 578,650 kg, PKR 4,808,000) is split into one fact table and five dimensions, and the totals do not move. Every task is a separate Jupyter notebook, and the brief's Excel workbook is included too.
 
 | Task | Topic | File |
 |---|---|---|
@@ -82,7 +82,7 @@ Week 2 ended with one flat table, `Shipments_Unified` (34 rows, 578,650 kg, PKR 
 ### Lab: the star in Python
 - Sir allowed the Power BI lab to be done in Python. [`Lab-PowerBI-Python.ipynb`](Lab-PowerBI-Python.ipynb) builds the five dimensions and `FactShipment`, checks the six relationships (all many-to-one, exactly one inactive), defines the five measures (`Cost per KG` is a `DIVIDE` of two sums), builds the Province x Mode matrix and runs the 13 checks. The tables are saved in [`star/`](star/).
 - **Bonus (role-playing dimension):** the destination view gives Khyber Pakhtunkhwa 61,900 kg, the same with a `USERELATIONSHIP`-style join (Option A) and with a second physical role table (Option B). I choose Option A: one copy of `DimCity`, one conforming map, at the cost of an extra measure.
-- The Power BI version (optional) is in [`W3_PowerQuery_M.txt`](W3_PowerQuery_M.txt) and [`W3_PowerBI_Steps.md`](W3_PowerBI_Steps.md). It is not required, because sir allowed Python.
+- The lab was done in Python and not in Power BI Desktop, because sir allowed it, so there is no `.pbix` file.
 
 ### Assumptions I made (Week 3)
 - T4: `IsPortCity` is **Yes** only for the seaport cities (Karachi, Gwadar). A dry port is not a seaport.
@@ -107,8 +107,6 @@ Week-03/
 ├── Task-07.ipynb
 ├── Lab-PowerBI-Python.ipynb
 ├── W3_Star_su92-bsdsm-f23-019.xlsx
-├── W3_PowerQuery_M.txt
-├── W3_PowerBI_Steps.md
 ├── data/
 │   ├── Shipments_Unified.csv
 │   ├── raw_locations.csv
@@ -129,11 +127,9 @@ Week-03/
 2. Install the requirements: `pip install pandas matplotlib jupyter`
 3. Run `Task-01` to `Task-07` and the lab notebook from top to bottom. The lab notebook writes the star tables to `star/`.
 4. Open the workbook in Excel. Type only in the cream cells; T7 marks itself.
-5. The optional Power BI version: turn off "Autodetect new relationships" before drawing the six relationships by hand (see `W3_PowerBI_Steps.md`).
 
 ## Tools used
 
 - Python 3, pandas, matplotlib, Jupyter Notebook
 - Excel (`INDEX`/`MATCH`, `COUNTIF`, `SUMIFS`, `SUMPRODUCT`)
-- Power Query M and DAX (optional, Power BI Desktop)
 - Git and GitHub
