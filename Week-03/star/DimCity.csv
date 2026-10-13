@@ -1,0 +1,16 @@
+CityKey,CityName,Province,Region,IsPortCity,FacilityType
+1,Karachi,Sindh,South,Yes,Seaport
+2,Gwadar,Balochistan,West,Yes,Seaport
+3,Lahore,Punjab,Central,No,City / road hub
+4,Multan,Punjab,Central,No,City / road hub
+5,Islamabad,Islamabad ICT,North,No,City / road hub
+6,Quetta,Balochistan,West,No,City / road hub
+7,Faisalabad,Punjab,Central,No,City / road hub
+8,Rawalpindi,Punjab,North,No,City / road hub
+9,Sialkot,Punjab,Central,No,Dry port
+10,Peshawar,Khyber Pakhtunkhwa,North,No,City / road hub
+11,Hyderabad,Sindh,South,No,City / road hub
+12,Sukkur,Sindh,South,No,City / road hub
+13,Gujranwala,Punjab,Central,No,City / road hub
+14,Abbottabad,Khyber Pakhtunkhwa,North,No,City / road hub
+-1,Unknown,Unknown,Unknown,Unknown,Unknown

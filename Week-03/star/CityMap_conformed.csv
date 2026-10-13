@@ -1,0 +1,24 @@
+RawLocationString,CityName,Province,Region,IsPortCity,FacilityType
+Karachi Port,Karachi,Sindh,South,Yes,Seaport
+Port Qasim,Karachi,Sindh,South,Yes,Seaport
+Gwadar Port,Gwadar,Balochistan,West,Yes,Seaport
+Karachi Cantt,Karachi,Sindh,South,Yes,Rail terminal
+Pipri Marshalling Yard,Karachi,Sindh,South,Yes,Rail yard
+Lahore,Lahore,Punjab,Central,No,City / road hub
+Karachi,Karachi,Sindh,South,Yes,City / road hub
+Multan,Multan,Punjab,Central,No,City / road hub
+Islamabad,Islamabad,Islamabad ICT,North,No,City / road hub
+Quetta,Quetta,Balochistan,West,No,City / road hub
+Faisalabad,Faisalabad,Punjab,Central,No,City / road hub
+Rawalpindi,Rawalpindi,Punjab,North,No,City / road hub
+Lahore Dry Port,Lahore,Punjab,Central,No,Dry port
+Faisalabad Dry Port,Faisalabad,Punjab,Central,No,Dry port
+Sialkot Dry Port,Sialkot,Punjab,Central,No,Dry port
+Peshawar,Peshawar,Khyber Pakhtunkhwa,North,No,City / road hub
+Islamabad Dry Port,Islamabad,Islamabad ICT,North,No,Dry port
+Hyderabad,Hyderabad,Sindh,South,No,City / road hub
+Peshawar Cantt,Peshawar,Khyber Pakhtunkhwa,North,No,Rail terminal
+Sukkur,Sukkur,Sindh,South,No,City / road hub
+Sialkot,Sialkot,Punjab,Central,No,City / road hub
+Gujranwala,Gujranwala,Punjab,Central,No,City / road hub
+Abbottabad,Abbottabad,Khyber Pakhtunkhwa,North,No,City / road hub

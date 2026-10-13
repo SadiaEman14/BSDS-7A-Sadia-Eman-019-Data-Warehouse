@@ -1,0 +1,22 @@
+RouteKey,OriginCityKey,DestCityKey,RouteName,Corridor,DistanceBand
+1,1,3,Karachi -> Lahore,South to Central,Long
+2,1,7,Karachi -> Faisalabad,South to Central,Long
+3,2,6,Gwadar -> Quetta,West to West,Medium
+4,1,4,Karachi -> Multan,South to Central,Medium
+5,1,9,Karachi -> Sialkot,South to Central,Long
+6,1,10,Karachi -> Peshawar,South to North,Long
+7,2,1,Gwadar -> Karachi,West to South,Medium
+8,1,5,Karachi -> Islamabad,South to North,Long
+9,1,11,Karachi -> Hyderabad,South to South,Short
+10,1,8,Karachi -> Rawalpindi,South to North,Long
+11,1,12,Karachi -> Sukkur,South to South,Medium
+12,3,5,Lahore -> Islamabad,Central to North,Medium
+13,3,7,Lahore -> Faisalabad,Central to Central,Short
+14,4,3,Multan -> Lahore,Central to Central,Medium
+15,5,10,Islamabad -> Peshawar,North to North,Short
+16,3,9,Lahore -> Sialkot,Central to Central,Short
+17,6,1,Quetta -> Karachi,West to South,Medium
+18,7,4,Faisalabad -> Multan,Central to Central,Short
+19,3,13,Lahore -> Gujranwala,Central to Central,Short
+20,8,14,Rawalpindi -> Abbottabad,North to North,Short
+-1,-1,-1,Unknown,Unknown,Unknown
