@@ -31,7 +31,7 @@ Five tasks covering the basics of data warehousing and a first live connection i
 | 2 | OLTP vs OLAP | [`Task-02.ipynb`](Week-01/Task-02.ipynb) |
 | 3 | No history, and no single truth | [`Task-03.ipynb`](Week-01/Task-03.ipynb) |
 | 4 | Place each item in the right stage | [`Task-04.ipynb`](Week-01/Task-04.ipynb) |
-| 5 | Hands-on: my first live connection (Power BI) | [`Task-05.ipynb`](Week-01/Task-05.ipynb) and the [`.pbix` report](Week-01/DWBI_W1_Su92-BSDSM-F23-019.pbix) |
+| 5 | Hands-on: my first live connection (Power BI) | [`Task-05.ipynb`](Week-01/Task-05.ipynb) and the [`.pbix` report](Week-01/DWBI_W1_Su92-BSDSM-F23-019-Task-05.pbix) |
 
 ### Task 1: The messy sales log
 - Found **9 data problems** in the 38-row export, each with an `OrderID` as evidence: branch names written 6 ways instead of 3, mixed date formats, different names for the same product, inconsistent and blank categories, amounts with `Rs` and commas, a duplicate row (1004), a wrong amount (1008) and a return stored as a negative row (1007).
