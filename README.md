@@ -15,6 +15,7 @@ This repository contains my course assignments. Each week has its own folder.
 - [Week 1: Introduction to DW & BI](#week-1-introduction-to-dw--bi)
 - [Week 2: DW lifecycle and architecture (PakFreight)](#week-2-dw-lifecycle-and-architecture-pakfreight)
 - [Week 3: Fact and dimension tables (PakFreight)](#week-3-fact-and-dimension-tables-pakfreight)
+- [Week 4: Star vs snowflake and Power BI relationships (PakFreight)](#week-4-star-vs-snowflake-and-power-bi-relationships-pakfreight)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [Tools used](#tools-used)
@@ -223,6 +224,63 @@ The **PakFreight** case continues from Week 2: the flat `Shipments_Unified` tabl
 - T2 and T3: the figures for the new processes (six cargo categories, the stock numbers) are assumed, only to show the behaviour.
 - The notebooks and the workbook formulas were written with the assistant's help, and I ran them myself. The numbers above come from my runs.
 
+
+## Week 4: Star vs snowflake and Power BI relationships (PakFreight)
+
+The **PakFreight** star from Week 3 is now judged and wired: is a snowflake worth it, and how should the six tables be connected in Power BI? The totals never move (34 rows, 578,650 kg, PKR 4,808,000). Every task is a separate Jupyter notebook, the brief's Excel workbook is filled in, and the Power BI file is included. Details: [`Week-04/README.md`](Week-04/README.md).
+
+| Task | Topic | File |
+|---|---|---|
+| 1 | Hop count audit (star vs snowflake joins) | [`Task-01`](Week-04/Task-01.ipynb) |
+| 2 | Snowflake `DimCity`, then justify it | [`Task-02`](Week-04/Task-02.ipynb) |
+| 3 | Storage arithmetic | [`Task-03`](Week-04/Task-03.ipynb) |
+| 4 | The relationship register | [`Task-04`](Week-04/Task-04.ipynb) |
+| 5 | Cross-filter direction | [`Task-05`](Week-04/Task-05.ipynb) |
+| 6 | When to snowflake | [`Task-06`](Week-04/Task-06.ipynb) |
+| 7 | Reconcile (13 checks) | [`Task-07`](Week-04/Task-07.ipynb) |
+| Lab | The star wired up, in Python (9 steps) | [`Lab-PowerBI-Python`](Week-04/Lab-PowerBI-Python.ipynb) |
+| Power BI | The built report and the exact clicks and DAX | [`.pbix`](Week-04/W4_Su92-BSDSM-F23-019.pbix) and [`W4_PowerBI_Steps.md`](Week-04/W4_PowerBI_Steps.md) |
+| Workbook | All seven tasks, T7 reads **13 / 13** | [`W4_Schema_su92-bsdsm-f23-019.xlsx`](Week-04/W4_Schema_su92-bsdsm-f23-019.xlsx) |
+
+### Task 1: Hop count audit
+- Counted the joins of 8 business questions in both schemas: **11 in the star, 16 in the snowflake**. Only 4 questions change (Q3, Q4, Q5, Q8); the other 4 stay the same.
+- A join count does not say which schema is faster: the 5 extra joins are between tiny tables (15, about 6 and 2 rows).
+
+### Task 2: Snowflake DimCity, then justify it
+- Built `DimProvince` (5 provinces + Unknown), `DimCountry` (**1 row** excluding Unknown) and a normalized `DimCity`. My tables match the given snowflake files exactly.
+- Three of the five provinces contain cities from two regions, so rebuilding the flat table returns 15 of 15 provinces but only **11 of 15 regions**.
+- **Verdict: Flatten**, with five reasons that use my own numbers.
+
+### Task 3: Storage arithmetic
+- At 15 rows the snowflake is **68 bytes bigger**, because `DimProvince` (232) and `DimCountry` (72) cost more than the 176-byte dictionary they replace. It breaks even at 32 rows.
+- Once encoded, the saving is exactly **4 bytes per row**: -0.113% of the fact table at 15 rows and 0.1% at 50,000,000 rows. Storage pays for a join only for a huge dimension with wide, high-cardinality text.
+
+### Task 4: The relationship register
+- Six relationships, all `* : 1` (measured from the data), all Single, **five active and one inactive** (`DimCity[CityKey]` to `FactShipment[DestCityKey]`). No orphan keys.
+- Part B: answer 1, `USERELATIONSHIP` per measure: one `DimCity`, origin by default, destination only in a measure that asks for it.
+
+### Task 5: Cross-filter direction
+- **Single** for situations 1, 2, 5 and 6, **measure-level** for 3 and 4, and **Both** for none. I counted filter paths instead of assuming: Both on two dimensions gives 2 paths between the same pair, which is ambiguous.
+- A mistake I made in Power BI and fixed: a `CROSSFILTER ... Both` card read 6 origin provinces instead of 4. `COUNTROWS ( SUMMARIZE ( ... ) )` gives the correct 4.
+
+### Task 6: When to snowflake
+- Flatten 2, Snowflake 3, Bridge 1. Snowflake only for an outrigger, a huge dimension with wide text, or a sub-dimension owned elsewhere; a multi-valued attribute needs a bridge.
+- My test, two conditions that must both hold: the reason is real and structural, and the measured gain is bigger than the cost of the extra join.
+
+### Task 7: Reconcile
+- All **13 checks pass**: 6 / 6 / 6 / 5 / 1 relationships, 34 rows, 578,650 kg, PKR 4,808,000, 0 blank rows, 4 origin provinces, Sindh 484,350, Punjab 44,100, Balochistan 44,100.
+- Diagnostics shown: origin provinces reading 5 instead of 4, Punjab and Balochistan both 44,100 (a real coincidence), and blank rows when a city is deleted.
+
+### Lab: the star in Power BI and Python
+- `Lab-PowerBI-Python.ipynb` does the nine steps of the lab guide in Python with the same six CSVs. The Power BI file is also built: 6 relationships (5 active, 1 inactive, all Single), date table sorted by `MonthNumber`, 7 measures, hidden keys, and one report page (Mode slicer, Province by month matrix, 4 cards, table, text box with the T4 answer). Screenshots are in `Week-04/ScreenShot/`.
+- **Cost per KG is 8.31** (`DIVIDE` of two sums), not 8.06 (average of ratios). The Road slicer changes the matrix total to 76,900 kg.
+
+### Assumptions I made (Week 4)
+- T1: a "join" is one extra table beyond the fact, counted once per question. The star has a flat `Country` column for Q4.
+- T2: keys are minted in order of first appearance (Sindh = 1); every table has an Unknown row at -1.
+- T3: the snowflake is charged for both tables it adds (`DimProvince` and `DimCountry`). Counting only `DimProvince` would give +4 bytes at 15 rows, so the sign depends on counting every added table.
+- T4: I use answer 1, so checks 1 to 5 read 6 / 6 / 6 / 5 / 1 (answer 2 would give 7 / 6 / 0).
+
 ---
 
 ## Repository structure
@@ -232,6 +290,7 @@ Data-Warehouse/
 ├── README.md
 ├── .gitignore
 ├── Week-01/
+│   ├── README.md
 │   ├── Task-01.ipynb
 │   ├── Task-02.ipynb
 │   ├── Task-03.ipynb
@@ -247,6 +306,7 @@ Data-Warehouse/
 │       ├── Model-View.png
 │       └── Region-Fix.png
 ├── Week-02/
+│   ├── README.md
 │   ├── Task-01.ipynb
 │   ├── Task-02.ipynb
 │   ├── Task-03.ipynb
@@ -255,6 +315,7 @@ Data-Warehouse/
 │   ├── DWBI_W2_su92-bsdsm-f23-019-Task-04.pbix
 │   ├── PakFreight_Activity_su92-bsdsm-f23-019.xlsx
 │   ├── data/
+│   │   ├── PakFreight_Activity_STUDENT.xlsx
 │   │   ├── marine_shipments.csv
 │   │   ├── rail_shipments.xlsx
 │   │   └── road_shipments.csv
@@ -270,8 +331,32 @@ Data-Warehouse/
 │       ├── T4_road_steps.png
 │       ├── T4_shipments_steps.png
 │       └── T4_validation_cards.png
-└── Week-03/
+├── Week-03/
+│   ├── README.md
+│   ├── Task-01.ipynb
+│   ├── Task-02.ipynb
+│   ├── Task-03.ipynb
+│   ├── Task-04.ipynb
+│   ├── Task-05.ipynb
+│   ├── Task-06.ipynb
+│   ├── Task-07.ipynb
+│   ├── Lab-PowerBI-Python.ipynb
+│   ├── W3_Star_su92-bsdsm-f23-019.xlsx
+│   ├── data/
+│   │   ├── Shipments_Unified.csv
+│   │   ├── raw_locations.csv
+│   │   └── PakFreight_W3_StarBuilder_STUDENT.xlsx
+│   └── star/
+│       ├── FactShipment.csv
+│       ├── DimDate.csv
+│       ├── DimCity.csv
+│       ├── DimRoute.csv
+│       ├── DimMode.csv
+│       ├── DimStatus.csv
+│       └── CityMap_conformed.csv
+└── Week-04/
     ├── README.md
+    ├── W4_PowerBI_Steps.md
     ├── Task-01.ipynb
     ├── Task-02.ipynb
     ├── Task-03.ipynb
@@ -280,32 +365,39 @@ Data-Warehouse/
     ├── Task-06.ipynb
     ├── Task-07.ipynb
     ├── Lab-PowerBI-Python.ipynb
-    ├── W3_Star_su92-bsdsm-f23-019.xlsx
-    ├── data/
-    │   ├── Shipments_Unified.csv
-    │   ├── raw_locations.csv
-    │   └── PakFreight_W3_StarBuilder_STUDENT.xlsx
-    └── star/
-        ├── FactShipment.csv
-        ├── DimDate.csv
-        ├── DimCity.csv
-        ├── DimRoute.csv
-        ├── DimMode.csv
-        ├── DimStatus.csv
-        └── CityMap_conformed.csv
+    ├── W4_Schema_su92-bsdsm-f23-019.xlsx
+    ├── W4_Su92-BSDSM-F23-019.pbix
+    ├── ScreenShot/
+    │   ├── PBI_01_model_view.png
+    │   ├── PBI_02_measures.png
+    │   └── PBI_03_report_page.png
+    └── data/
+        ├── Shipments_Unified.csv
+        ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
+        ├── star/
+        │   ├── FactShipment.csv
+        │   ├── DimCity.csv
+        │   ├── DimDate.csv
+        │   ├── DimRoute.csv
+        │   ├── DimMode.csv
+        │   └── DimStatus.csv
+        └── snowflake/
+            ├── DimCity_Snowflaked.csv
+            ├── DimProvince.csv
+            └── DimCountry.csv
 ```
 
 ## How to run
 
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01`, `Week-02` or `Week-03`), so the paths `data/` and `Images/` work.
+1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-04`), so the paths `data/`, `Images/` and `ScreenShot/` work.
 2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
 3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Week 1 and Week 2 only: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week. Week 3 needs no Power BI, everything runs in Python.
+4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`.
 
 ## Tools used
 
 - Python 3, pandas, matplotlib, openpyxl, Jupyter Notebook
 - Excel (formulas for the Week 2 staging sheets)
-- Power BI Desktop (Power Query, M code, Model view, Report view)
+- Power BI Desktop (Power Query, M code, Model view, DAX measures, Report view)
 - draw.io for the architecture diagrams
 - Git and GitHub
