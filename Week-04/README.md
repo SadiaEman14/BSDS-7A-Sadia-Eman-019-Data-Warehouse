@@ -73,7 +73,7 @@ Week 4 is about the **shape** of the PakFreight model: star or snowflake, and ho
 Week-04/
 ├── README.md
 ├── W4_PowerBI_Steps.md
-├── Task-01.ipynb 
+├── Task-01.ipynb
 ├── Task-02.ipynb
 ├── Task-03.ipynb
 ├── Task-04.ipynb
@@ -82,16 +82,25 @@ Week-04/
 ├── Task-07.ipynb
 ├── Lab-PowerBI-Python.ipynb
 ├── W4_Schema_su92-bsdsm-f23-019.xlsx
-├── W4_Su92-BSDSM-F23-019.pbix      
+├── W4_Su92-BSDSM-F23-019.pbix
 ├── ScreenShot/
-        ├── PBI_01_model_view
-        ├── PBI_02_measures
-        ├── PBI_03_report_page
+│   ├── PBI_01_model_view.png
+│   ├── PBI_02_measures.png
+│   └── PBI_03_report_page.png
 └── data/
     ├── Shipments_Unified.csv
     ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
-    ├── star/         FactShipment, DimCity, DimDate, DimRoute, DimMode, DimStatus
-    └── snowflake/    DimCity_Snowflaked, DimProvince, DimCountry
+    ├── star/
+    │   ├── FactShipment.csv
+    │   ├── DimCity.csv
+    │   ├── DimDate.csv
+    │   ├── DimRoute.csv
+    │   ├── DimMode.csv
+    │   └── DimStatus.csv
+    └── snowflake/
+        ├── DimCity_Snowflaked.csv
+        ├── DimProvince.csv
+        └── DimCountry.csv
 ```
 
 ## How to run
