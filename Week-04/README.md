@@ -1,4 +1,4 @@
-# Data Warehouse & Business Intelligence
+# Data Warehouse & Business Intelligence: Week 4
 
 | | |
 |---|---|
@@ -8,362 +8,93 @@
 | **Section** | BSDS-7A |
 | **Course** | Data Warehousing & Business Intelligence |
 
-This repository contains my course assignments. Each week has its own folder.
-
-## Contents
-
-- [Week 1: Introduction to DW & BI](#week-1-introduction-to-dw--bi)
-- [Week 2: DW lifecycle and architecture (PakFreight)](#week-2-dw-lifecycle-and-architecture-pakfreight)
-- [Week 3: Fact and dimension tables (PakFreight)](#week-3-fact-and-dimension-tables-pakfreight)
-- [Week 4: Dimensional modeling, star vs snowflake (PakFreight)](#week-4-dimensional-modeling-star-vs-snowflake-pakfreight)
-- [Repository structure](#repository-structure)
-- [How to run](#how-to-run)
-- [Tools used](#tools-used)
-
----
-
-## Week 1: Introduction to DW & BI
-
-Five tasks covering the basics of data warehousing and a first live connection in Power BI. Every task is a separate Jupyter notebook with the code, the results and my written explanations.
-
-| Task | Topic | Notebook |
-|---|---|---|
-| 1 | The messy sales log | [`Task-01.ipynb`](Week-01/Task-01.ipynb) |
-| 2 | OLTP vs OLAP | [`Task-02.ipynb`](Week-01/Task-02.ipynb) |
-| 3 | No history, and no single truth | [`Task-03.ipynb`](Week-01/Task-03.ipynb) |
-| 4 | Place each item in the right stage | [`Task-04.ipynb`](Week-01/Task-04.ipynb) |
-| 5 | Hands-on: my first live connection (Power BI) | [`Task-05.ipynb`](Week-01/Task-05.ipynb) and the [`.pbix` report](Week-01/DWBI_W1_Su92-BSDSM-F23-019-Task-05.pbix) |
-
-### Task 1: The messy sales log
-- Found **9 data problems** in the 38-row export, each with an `OrderID` as evidence: branch names written 6 ways instead of 3, mixed date formats, different names for the same product, inconsistent and blank categories, amounts with `Rs` and commas, a duplicate row (1004), a wrong amount (1008) and a return stored as a negative row (1007).
-- Assigned each problem to one owner: **source system**, **ETL** or **the business**, with a reason.
-- Cleaned the data with pandas (mappings for branch, product and category, date parsing, duplicate removal, unit-price check).
-- **Result:** total Beverages revenue this morning is **Rs 6,320**. Confidence: medium.
-
-### Task 2: OLTP vs OLAP
-- Classified 8 scenarios using two questions: how many records does it touch, and is it right now or over time? Four are OLTP and four are OLAP.
-- Wrote my own OLTP and OLAP examples from Pakistani businesses, and one borderline case argued both ways.
-- Explained why running the CEO's report on the live checkout database slowed down every billing counter.
-
-### Task 3: No history, and no single truth
-- **No history:** Ali's move from Lahore to Karachi overwrites his branch and breaks the *time-variant* property. A warehouse keeps the old row with dates and adds a new one.
-- **No single truth:** Operations (Rs 661.65 m), Finance (Rs 283.70 m) and Sales (Rs 584.75 m) count different things. One staging area and one agreed definition fix this.
-- Gave a better definition of *non-volatile* and an example of data a warehouse legitimately changes.
-
-### Task 4: DW/BI architecture
-- Placed all eight items in the four stages (Source Systems, ETL / Staging, Presentation Area, BI Applications), two in each.
-- Drew my own architecture diagram in draw.io.
-- Extended the restaurant metaphor, linked three Kimball goals to problems in the Superstore case, and argued for and against treating the HR Excel sheet as a source system.
-
-![DW/BI architecture diagram](Week-01/Images/Architecture_Diagram-Task-04.png)
-
-### Task 5: Power BI, my first live connection
-- Loaded the three tables (`Sales` 480 rows, `Products` 15, `Regions` 4). The `Regions` sheet had a wrong header row, which I fixed in **Power Query** without editing the Excel file.
-- Checked both relationships in Model view (`Products` and `Regions` are the one side, `Sales` is the many side).
-- Built a bar chart of total sales by `RegionName`, a **Category** slicer and a **Total Sales** card.
-- **Validation:** the card shows **3,026,990**, which matches the Python total from the source file, and the five category totals add up to the same number.
-- Decided to use the `UnitPrice` stored in `Sales`, because it keeps the price at the time of each sale.
-
-| Region | Total sales |
-|---|---|
-| South | 1.12 M |
-| Central | 0.94 M |
-| North | 0.64 M |
-| West | 0.33 M |
-
-| Category | Total sales |
-|---|---|
-| Electronics | 1,762,350 |
-| Grocery | 965,460 |
-| Dairy | 157,920 |
-| Beverages | 82,340 |
-| Snacks | 58,920 |
-| **Total** | **3,026,990** |
-
-![Finished Power BI report](Week-01/Images/Finished-Report.png)
-
-### Assumptions I made
-- Task 1: the Rs 3,600 in order 1008 is a typing mistake (cola is Rs 180 in every other order), so I corrected it to Rs 360.
-- Task 1: `12/09/2026` is day/month and `09-12-2026` is month/day, because all orders are from 12 Sep 2026.
-- Task 1: the blank-category orders (1005, 1033) are milk, so I treated them as Dairy.
-
----
-
-## Week 2: DW lifecycle and architecture (PakFreight)
-
-One case, **PakFreight**, runs through all five tasks. Marine, rail and road each keep their own file, and three teams reported three different totals for the same month. Every task is a separate Jupyter notebook with my own tables, diagrams and explanations.
+Week 4 is about the **shape** of the PakFreight model: star or snowflake, and how the tables are connected in Power BI. The data is the same as Week 3 (34 rows, **578,650 kg**, **PKR 4,808,000**) and the totals never move. Every task is a separate notebook, and the brief's Excel workbook is filled in too.
 
 | Task | Topic | File |
 |---|---|---|
-| 1 | The three tiers, and what a warehouse must be | [`Task01`](Week-02/Task-01.ipynb) |
-| 2 | Inmon, Kimball and the lifecycle | [`Task02`](Week-02/Task-02.ipynb) |
-| 3 | Data Detective | [`Task03`](Week-02/Task-03.ipynb) and the [activity workbook](Week-02/PakFreight_Activity_su92-bsdsm-f23-019.xlsx) |
-| 4 | Hands-on: one pipeline in Power BI | [`Task04`](Week-02/Task-04.ipynb), and the [`.pbix` report](Week-02/DWBI_W2_su92-bsdsm-f23-019-Task-04.pbix) |
-| 5 | Latency, drift, lineage and the people | [`Task05`](Week-02/Task-05.ipynb) |
+| 1 | Hop count audit (star vs snowflake joins) | [`Task-01`](Task-01.ipynb) |
+| 2 | Snowflake `DimCity`, then justify it | [`Task-02`](Task-02.ipynb) |
+| 3 | Storage arithmetic | [`Task-03`](Task-03.ipynb) |
+| 4 | The relationship register | [`Task-04`](Task-04.ipynb) |
+| 5 | Cross-filter direction | [`Task-05`](Task-05.ipynb) |
+| 6 | When to snowflake | [`Task-06`](Task-06.ipynb) |
+| 7 | Reconcile (13 checks) | [`Task-07`](Task-07.ipynb) |
+| Lab | The star wired up, done in Python (9 steps) | [`Lab-PowerBI-Python`](Lab-PowerBI-Python.ipynb) |
+| Power BI | Exact clicks and DAX for the `.pbix` | [`W4_PowerBI_Steps.md`](W4_PowerBI_Steps.md) |
+| Workbook | All seven tasks, T7 reads **13 / 13** | [`W4_Schema_su92-bsdsm-f23-019.xlsx`](W4_Schema_su92-bsdsm-f23-019.xlsx) |
 
-### Task 1: The three tiers
-- Named the three tiers (staging, storage, presentation) with the job of each, a PakFreight example and what must not happen there.
-- Applied Inmon's four properties to the three freight files, with one satisfied and one broken example for each.
-- Decided EDW or ODS for four requirements, and drew independent and dependent data marts in draw.io.
-- Overwriting a customer's address breaks *non-volatile* and *time-variant*. The warehouse should keep both rows with dates (SCD Type 2).
+## Task 1: Hop count audit
+- Counted the joins for 8 business questions in both schemas: **11 joins in the star, 16 in the snowflake**.
+- Only **4 of the 8** questions get longer (Q3, Q4, Q5, Q8). The other 4 do not change, so a bigger number in every row would be a guess, not a count.
+- A join count does **not** tell you which schema is faster. The extra joins are between tiny tables (15, about 6 and 2 rows).
 
-### Task 2: Inmon, Kimball and the lifecycle
-- Compared top-down and bottom-up on seven dimensions, and drew Inmon's CIF and Kimball's Bus myself.
-- Classified ten scenarios as Inmon, Kimball or Hybrid, and applied five Kimball lifecycle phases to the Shipments iteration.
-- Date and Route are the two dimensions Iteration 1 should build so that Billing can reuse them (conformed).
-- PakFreight is **bottom-up (Kimball)**: one process mart first, tied together later by conformed dimensions.
+## Task 2: Snowflake DimCity, then justify it
+- Built `DimProvince` (5 provinces + Unknown), `DimCountry` (**1 row** excluding Unknown) and a normalized `DimCity` (same 15 rows, `ProvinceKey` instead of two text columns). My result matches the given snowflake files exactly.
+- **Finding:** Sindh, Balochistan and Punjab each contain cities from two regions, so `Region` belongs to the city, not the province. Rebuilding the flat table gives back 15 of 15 provinces but only **11 of 15 regions**.
+- **Verdict: Flatten**, with five reasons that use my own numbers (11 vs 16 joins, 5 rows and 1 row tables, one writer, 11 of 15 regions, load order).
 
-![Inmon CIF](Week-02/Images/inmon_cif.drawio.png)
+## Task 3: Storage arithmetic
+- Model: 2 bytes per character, 4 bytes per key. Computed flat raw, flat encoded and snowflaked for 15, 1,000, 100,000, 5,000,000 and 50,000,000 rows.
+- **At 15 rows the snowflake is bigger** (by 68 bytes): `DimProvince` (232 bytes) and `DimCountry` (72 bytes) cost more than the 176-byte dictionary they replace. It breaks even at 32 rows.
+- **Per-row saving once encoded: exactly 4 bytes** (two pointers become one key).
+- Against a fact table (100 times the dimension, 40 bytes a row) the saving is **-0.113% at 15 rows and 0.1% at 50,000,000 rows**. Storage is worth a join only for a huge dimension with wide, high-cardinality text.
 
-![Kimball Bus](Week-02/Images/kimball_bus.drawio.png)
+## Task 4: The relationship register
+- Six relationships, all `* : 1` (measured from the data), all Single, **five active and one inactive** (`DimCity[CityKey]` to `FactShipment[DestCityKey]`). No orphan keys.
+- Part B: I use **answer 1, `USERELATIONSHIP` per measure**: one `DimCity`, origin by default, destination only in a measure that asks for it. The DAX is in the notebook.
 
-### Task 3: Data Detective
-- Logged **11 problems** across the three files (tons vs kg, `dd/mm/yyyy` dates, ID formats, status casing and spaces, a duplicate, a blank row, a TOTAL row, title rows and missing values).
-- Reproduced the three wrong totals with their arithmetic, and the true one:
+## Task 5: Cross-filter direction
+- Single for situations 1, 2, 5 and 6, **measure-level** for 3 and 4, and **Both for none**.
+- I counted filter paths instead of assuming: with Both on two dimensions there are **2 paths** between the same pair (ambiguous, so Power BI refuses), and a second fact table can reach the first through a shared dimension.
 
-| Who | Total | Mistake |
-|---|---|---|
-| Operations | 661.65 t | kept the TOTAL row |
-| Finance | 283.70 t | read rail tons as kg |
-| Sales | 584.75 t | kept the duplicate (`rd-505`) |
-| Staging (true) | **578.65 t** | none |
+## Task 6: When to snowflake
+- Flatten 2, Snowflake 3, Bridge 1: tidier diagram and repeated Province are **Flatten**; route opening month is an **outrigger** (case 1); a 50 million-row table with 400-character text is **case 2**; nightly vs monthly loads is **case 3**; several hazard classes per shipment is a **Bridge** (case 4).
+- My test (two conditions, both must hold): the reason must be real and structural, and the measured gain must be bigger than the cost of the extra join.
 
-- Cleaned the three staging sheets with Excel formulas (not typed values). **Reconciliation:** 37 raw rows - 3 removed (the duplicate `rd-505`, one blank row, the TOTAL row) = **34 loaded**, **578,650 kg**.
-- Wrote the lineage of 578.65 t and a Kimball bus matrix. The control against the TOTAL row is a `ShipmentID` validation rule taken from the data contract.
-
-### Task 4: One pipeline in Power BI
-- Built `marine_stg`, `rail_stg` and `road_stg` in Power Query and appended them into one `Shipments` table. The three staging queries have load disabled, so the model only contains `Shipments`.
-- Rail: removed the 2 title rows, then converted tons to kg (`* 1000`) inside the query. Marine: read the date with the **English (United Kingdom)** locale, so `MR-1003` is 3 Feb and `MR-1012` is 13 Feb.
-- **Validation:** `Shipments` has **34 rows and 8 columns**, no errors or empty values in the key columns and 3 distinct statuses. The card shows **578,650**, and the source split is Marine 206.50 t, Rail 295.25 t and Road 76.90 t. Status counts are Delivered 22, In Transit 8 and Delayed 4.
-
-![Validation page](Week-02/Images/T4_validation_cards.png)
-
-### Task 5: Latency, drift, lineage and roles
-- Matched four consumers to the freshness they need (real-time, daily, near-real-time, weekly), with two costs of "always real-time".
-- Schema drift: a new `Wagon_Type` column is carried on silently and widens `Shipments` to 9 columns, while renaming `Freight Charges (PKR)` breaks the Rename step.
-- Wrote the lineage of 578,650 kg, the three places to check when the number looks too low, the roles in the BI ecosystem, and who owns each tier.
-
-### Assumptions I made (Week 2)
-- Task 3: the status values are trimmed and capitalised with `PROPER(TRIM())`, so `in Transit` and `IN TRANSIT` both become `In Transit`.
-- Task 4: the road duplicates are removed on `ShipmentID` after the blank and TOTAL rows, so only the second `RD-505` goes.
-- Task 4: the M code was written with the assistant's help and pasted into Power BI Desktop (Advanced Editor), where I ran it myself, and the validation numbers above come from that report.
-- Task 2: scenario 9 (a manufacturer with six marts that cannot be reconciled) is classified as Hybrid, because the marts need an integrated layer on top.
-
-## Week 3: Fact and dimension tables (PakFreight)
-
-The **PakFreight** case continues from Week 2: the flat `Shipments_Unified` table (34 rows, 578,650 kg, PKR 4,808,000) is split into one fact table and five dimensions, and the totals do not move. Every task is a separate Jupyter notebook, and the brief's Excel workbook is included too.
-
-| Task | Topic | File |
-|---|---|---|
-| 1 | Fact, dimension, degenerate or drop? | [`Task01`](Week-03/Task-01.ipynb) |
-| 2 | Declare the grain | [`Task02`](Week-03/Task-02.ipynb) |
-| 3 | Additivity audit | [`Task03`](Week-03/Task-03.ipynb) |
-| 4 | Build `DimCity` | [`Task04`](Week-03/Task-04.ipynb) |
-| 5 | The other four dimensions | [`Task05`](Week-03/Task-05.ipynb) |
-| 6 | Build `FactShipment` | [`Task06`](Week-03/Task-06.ipynb) |
-| 7 | Reconcile | [`Task07`](Week-03/Task-07.ipynb) |
-| Lab | The same star, built in Python (as allowed by sir) | [`Lab-PowerBI-Python`](Week-03/Lab-PowerBI-Python.ipynb), tables saved in [`star/`](Week-03/star/) |
-| Workbook | All seven tasks in the brief's workbook, T7 reads **13 / 13** | [`W3_Star_su92-bsdsm-f23-019.xlsx`](Week-03/W3_Star_su92-bsdsm-f23-019.xlsx) |
-
-### Task 1: Fact, dimension, degenerate or drop?
-- Classified the 12 requested columns: **3 facts** (`Days_Late`, `Container_Count`, `Fuel_Surcharge_PKR`), **5 dimension attributes**, **1 degenerate dimension** (`Invoice_Number`) and **3 not stored** (`Discount_Percent`, `Cost_Per_Tonne_KM`, `Row_Inserted_Timestamp`), with the table and a one-line reason for each.
-- The four tricky ones: the two ratios look like measurements but are not safe to sum, `Truck_Registration_No` looks like a degenerate key but earns its own `DimTruck`, and the timestamp is ETL audit data.
-- Proved the ratio trap on the real data: the average of a per-row ratio is **8.06**, the ratio of two sums is **8.31** (a gap of 3.08%).
-
-### Task 2: Declare the grain
-- Grain of `FactShipment`: **One row per shipment leg dispatched by PakFreight, from one origin location to one destination location.** No "and", and the 34 rows carry 34 distinct `ShipmentID` values.
-- Four new processes: fuel purchases (transaction), driver duty hours (transaction), customer complaints (**accumulating snapshot** with a **bridge table**) and daily stock at Lahore Dry Port (**periodic snapshot**, semi-additive).
-- Reproduced the analyst's mistake: duplicating one `RD-501` row gives 35 rows and 585,150 kg (+6,500). He should have used a bridge table, and T7 check 1 catches it first.
-
-### Task 3: Additivity audit
-- Classified ten measures: 4 additive, 2 semi-additive (not across time) and 4 non-additive. For the non-additive ones the numerator and denominator are stored instead, and `AverageWeightPerShipment` is deleted.
-- The board slide gets **8.31** (what a kilogram of freight really cost). The 8.06 measures the typical leg, not the typical kilogram.
-- Roll-up test: summing cost and weight by mode and dividing gives 8.309 exactly, while averaging the three mode ratios gives 8.15 (wrong).
-
-### Task 4: Build DimCity
-- Conformed the **23 raw location strings into 14 cities** and added the reserved `-1` Unknown row. Karachi (5 strings) is `CityKey` 1.
-- **Gwadar is in Balochistan.** Mapped to Sindh, Sindh / Marine reads 206,500 kg instead of 169,000, and the national total still reconciles, so nothing warns you. **Islamabad is its own territory (ICT)**, not Punjab.
-- Answered the three judgement questions (merging a facility into its city, a blank province, and a new unmapped spelling).
-
-### Task 5: The other four dimensions
-- **The trap:** Remove Duplicates on the raw Origin and Destination gives **30** pairs. Conform to city keys first, then remove duplicates, and it gives **20** routes.
-- `DimRoute` (20 + `-1`), `DimMode` (3 + `-1`), `DimStatus` (3 + `-1`) and `DimDate` (**28 rows**, 12 days with shipments and 16 quiet days).
-- The average daily tonnage is **20,666 kg** over the real 28-day calendar, not 48,221 kg over the 12 active days.
-
-### Task 6: Build FactShipment
-- Ten columns: six integer keys, `ShipmentID` as the degenerate key and three measures. The keys come from left joins to the dimensions, never typed, and no descriptive text crosses into the fact.
-- **Validation:** 34 rows, 578,650 kg, PKR 4,808,000, 34 legs, no row on a `-1` key and no orphan key.
-
-### Task 7: Reconcile
-- All **13 checks pass**. I also broke the model on purpose (Gwadar in Karachi, raw-text dedupe, a duplicated row, an averaged ratio) to show that the right checks turn red.
-
-| Check | Result |
-|---|---|
-| Fact rows | 34 |
-| Total weight | 578,650 kg |
-| Total freight | PKR 4,808,000 |
-| `DimCity` / `DimRoute` / `DimDate` | 14 / 20 / 28 (plus Unknown) |
-| Sindh / Marine | 169,000 kg |
-| Punjab / Road | 44,100 kg |
-| Sindh, all modes | 484,350 kg |
-| Fact rows on an Unknown key | 0 |
-| Cost per kg | PKR 8.31 |
-
-- The Khyber Pakhtunkhwa row of the province x mode matrix is zero because it is built on the origin city. PakFreight moved **61,900 kg into** Peshawar and Abbottabad, so "KP is not part of our network" would be false. This is a role-playing dimension.
-- **What no check catches:** swapping two cities of the same province (Sukkur and Hyderabad) still gives 13 / 13. Reconciliation proves arithmetic, never meaning.
+## Task 7: Reconcile
+- **All 13 checks pass:** 6 / 6 / 6 / 5 / 1 relationships, 34 rows, 578,650 kg, PKR 4,808,000, 0 blank rows, 4 origin provinces, Sindh 484,350, Punjab 44,100, Balochistan 44,100.
+- Shown on purpose: origin provinces reading 5 instead of 4 (Khyber Pakhtunkhwa only receives), and 6 from a bare `CROSSFILTER` card (a mistake I made in Power BI and fixed with `COUNTROWS ( SUMMARIZE ( ... ) )`), Punjab and Balochistan both 44,100 (a real coincidence), and blank rows appearing when a city is deleted.
 
 ### Lab: the star in Python
-- Sir allowed the Power BI lab to be done in Python. The lab notebook builds the five dimensions and `FactShipment`, checks the six relationships (many-to-one, exactly one inactive), defines the five measures (`Cost per KG` is a `DIVIDE` of two sums), builds the matrix and runs the 13 checks. The tables are saved in `star/`.
-- **Bonus (role-playing dimension):** the destination view gives Khyber Pakhtunkhwa 61,900 kg, with one `DimCity` used twice (Option A) and with a second physical role table (Option B). I choose Option A: one conforming map, at the cost of an extra measure.
-- The lab was done in Python and not in Power BI Desktop, so there is no `.pbix` file for Week 3.
-
-### Assumptions I made (Week 3)
-- T4: `IsPortCity` is **Yes** only for the seaport cities (Karachi, Gwadar). A dry port is not a seaport.
-- T4: `Region` uses four values (South, Central, North, West), and `CityKey` is minted in the order of first appearance in the conforming map.
-- T5: `DistanceBand` is not in the source data. I assumed Short under 300 km, Medium 300 to 900 km and Long over 900 km (approximate road distance). 5 February (Kashmir Day) is the only holiday in `DimDate`.
-- T2 and T3: the figures for the new processes (six cargo categories, the stock numbers) are assumed, only to show the behaviour.
-- The notebooks and the workbook formulas were written with the assistant's help, and I ran them myself. The numbers above come from my runs.
-
----
-
-## Week 4: Dimensional modeling, star vs snowflake (PakFreight)
-
-The same PakFreight data (34 rows, **578,650 kg**, **PKR 4,808,000**) is now judged by its **shape**: star or snowflake, and how the tables connect in Power BI. Seven task notebooks, a lab in Python and the brief's workbook. The full write-up is in [`Week-04/README.md`](Week-04/README.md).
-
-| Task | Topic | Notebook |
-|---|---|---|
-| 1 | Hop count audit | [`Task-01.ipynb`](Week-04/Task-01.ipynb) |
-| 2 | Snowflake `DimCity`, then justify it | [`Task-02.ipynb`](Week-04/Task-02.ipynb) |
-| 3 | Storage arithmetic | [`Task-03.ipynb`](Week-04/Task-03.ipynb) |
-| 4 | The relationship register | [`Task-04.ipynb`](Week-04/Task-04.ipynb) |
-| 5 | Cross-filter direction | [`Task-05.ipynb`](Week-04/Task-05.ipynb) |
-| 6 | When to snowflake | [`Task-06.ipynb`](Week-04/Task-06.ipynb) |
-| 7 | Reconcile | [`Task-07.ipynb`](Week-04/Task-07.ipynb) |
-| Lab | The star wired up, in Python | [`Lab-PowerBI-Python.ipynb`](Week-04/Lab-PowerBI-Python.ipynb) |
-| Workbook | All seven tasks, T7 reads 13 / 13 | [`W4_Schema_su92-bsdsm-f23-019.xlsx`](Week-04/W4_Schema_su92-bsdsm-f23-019.xlsx) |
-
-- **Task 1:** 8 questions need **11 joins in the star and 16 in the snowflake**; only 4 questions change. A join count does not say which schema is faster.
-- **Task 2:** built `DimProvince`, `DimCountry` (1 row) and a normalized `DimCity`. `Region` belongs to the city (11 of 15 regions survive a rebuild), so the verdict is **Flatten**.
-- **Task 3:** at 15 rows the snowflake is **68 bytes bigger**; once encoded it saves exactly **4 bytes per row**, which is **0.1%** of a fact table even at 50 million rows.
-- **Task 4:** six relationships, all `* : 1`, all Single, five active and one inactive (`DestCityKey`). Two city roles solved with `USERELATIONSHIP`.
-- **Task 5:** Single for four situations, measure-level for two, **Both for none**.
-- **Task 6:** Flatten 2, Snowflake 3 (outrigger, huge wide text, different load cadence), Bridge 1 (hazard classes).
-- **Task 7:** all **13 checks pass**.
-- **Lab:** the nine lab steps in Python; `Cost per KG` is **8.31**. The Power BI file `W4_Su92-BSDSM-F23-019.pbix` is built (6 relationships, 7 measures, one report page) and is committed in the `Week-04` folder with the other files. Clicks and DAX are in [`W4_PowerBI_Steps.md`](Week-04/W4_PowerBI_Steps.md).
+- [`Lab-PowerBI-Python.ipynb`](Lab-PowerBI-Python.ipynb) does the nine steps of the lab guide with the same six CSVs: keys, six relationships (`validate="many_to_one"`), the two city roles, the date table, five measures (the `.pbix` has two more for T4 and T5), hidden keys, the matrix with a Mode slicer, and the 13 checks.
+- **Cost per KG is 8.31** (`DIVIDE` of two sums), not 8.06 (average of ratios). The Road slicer changes the matrix total to 76,900 kg.
+- The Power BI file `W4_Su92-BSDSM-F23-019.pbix` is built: 6 relationships (5 active, 1 inactive, all Single), date table sorted by `MonthNumber`, 7 measures (`Total Weight`, `Total Cost`, `Shipment Count`, `Cost per KG`, `Distinct Cities`, `Weight to Destination City`, `Origin Provinces`), keys hidden, and one report page (Mode slicer, Province by month matrix, 4 cards, table, text box with the T4 answer). Exact clicks and DAX: [`W4_PowerBI_Steps.md`](W4_PowerBI_Steps.md).
 
 ### Assumptions I made (Week 4)
-- T3 charges the snowflake for both tables it adds (`DimProvince` and `DimCountry`); with `DimProvince` alone the 15-row result would be +4 bytes.
-- T4 uses answer 1 (`USERELATIONSHIP`), so the workbook's 6 / 6 / 6 / 5 / 1 checks apply.
+- T1: a "join" is one extra table beyond the fact, counted once per question. The star has a flat `Country` column for Q4.
+- T2: keys are minted in order of first appearance (Sindh = 1); every table has an Unknown row at `-1`.
+- T3: the snowflake is charged for **both** tables it adds (`DimProvince` and `DimCountry`). If only `DimProvince` were counted, the 15-row result would be +4 bytes (almost break-even), so the sign depends on counting every added table.
+- T3: raw bytes for other row counts use the average of the real 15 rows.
+- T4: the workbook expects six relationships with one inactive, so I use answer 1 (answer 2 would change checks 1 to 5 to 7 / 6 / 0).
 
-## Repository structure
+## Folder
 
 ```
-Data-Warehouse/
+Week-04/
 ├── README.md
-├── .gitignore
-├── Week-01/
-│   ├── Task-01.ipynb
-│   ├── Task-02.ipynb
-│   ├── Task-03.ipynb
-│   ├── Task-04.ipynb
-│   ├── Task-05.ipynb
-│   ├── DWBI_W1_Su92-BSDSM-F23-019-Task-05.pbix
-│   ├── data/
-│   │   ├── DWBI_W1_Messy_Sales_Log.csv
-│   │   └── DWBI_W1_Regional_Sales.xlsx
-│   └── Images/
-│       ├── Architecture_Diagram-Task-04.png
-│       ├── Finished-Report.png
-│       ├── Model-View.png
-│       └── Region-Fix.png
-├── Week-02/
-│   ├── Task-01.ipynb
-│   ├── Task-02.ipynb
-│   ├── Task-03.ipynb
-│   ├── Task-04.ipynb
-│   ├── Task-05.ipynb
-│   ├── DWBI_W2_su92-bsdsm-f23-019-Task-04.pbix
-│   ├── PakFreight_Activity_su92-bsdsm-f23-019.xlsx
-│   ├── data/
-│   │   ├── marine_shipments.csv
-│   │   ├── rail_shipments.xlsx
-│   │   └── road_shipments.csv
-│   └── Images/
-│       ├── dependent.drawio.png
-│       ├── independent.drawio.png
-│       ├── inmon_cif.drawio.png
-│       ├── kimball_bus.drawio.png
-│       ├── T4_column_profile.png
-│       ├── T4_column_profile_2.png
-│       ├── T4_marine_steps.png
-│       ├── T4_rail_steps.png
-│       ├── T4_road_steps.png
-│       ├── T4_shipments_steps.png
-│       └── T4_validation_cards.png
-├── Week-03/
-│   ├── README.md
-│   ├── Task-01.ipynb
-│   ├── Task-02.ipynb
-│   ├── Task-03.ipynb
-│   ├── Task-04.ipynb
-│   ├── Task-05.ipynb
-│   ├── Task-06.ipynb
-│   ├── Task-07.ipynb
-│   ├── Lab-PowerBI-Python.ipynb
-│   ├── W3_Star_su92-bsdsm-f23-019.xlsx
-│   ├── data/
-│   │   ├── Shipments_Unified.csv
-│   │   ├── raw_locations.csv
-│   │   └── PakFreight_W3_StarBuilder_STUDENT.xlsx
-│   └── star/
-│       ├── FactShipment.csv
-│       ├── DimDate.csv
-│       ├── DimCity.csv
-│       ├── DimRoute.csv
-│       ├── DimMode.csv
-│       ├── DimStatus.csv
-│       └── CityMap_conformed.csv
-└── Week-04/
-    ├── README.md
-    ├── W4_PowerBI_Steps.md
-    ├── Task-01.ipynb
-    ├── Task-02.ipynb
-    ├── Task-03.ipynb
-    ├── Task-04.ipynb
-    ├── Task-05.ipynb
-    ├── Task-06.ipynb
-    ├── Task-07.ipynb
-    ├── Lab-PowerBI-Python.ipynb
-    ├── W4_Schema_su92-bsdsm-f23-019.xlsx
-    ├── W4_Su92-BSDSM-F23-019.pbix
-    ├── ScreenShot/                  Power BI screenshots shown in Task-04, Task-07 and the Lab
-    └── data/
-        ├── Shipments_Unified.csv
-        ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
-        ├── star/
-        │   ├── FactShipment.csv
-        │   ├── DimDate.csv
-        │   ├── DimCity.csv
-        │   ├── DimRoute.csv
-        │   ├── DimMode.csv
-        │   └── DimStatus.csv
-        └── snowflake/
-            ├── DimCity_Snowflaked.csv
-            ├── DimProvince.csv
-            └── DimCountry.csv
+├── W4_PowerBI_Steps.md
+├── Task-01.ipynb 
+├── Task-02.ipynb
+├── Task-03.ipynb
+├── Task-04.ipynb
+├── Task-05.ipynb
+├── Task-06.ipynb
+├── Task-07.ipynb
+├── Lab-PowerBI-Python.ipynb
+├── W4_Schema_su92-bsdsm-f23-019.xlsx
+├── W4_Su92-BSDSM-F23-019.pbix      
+├── ScreenShot/
+        ├── PBI_01_model_view
+        ├── PBI_02_measures
+        ├── PBI_03_report_page
+└── data/
+    ├── Shipments_Unified.csv
+    ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
+    ├── star/         FactShipment, DimCity, DimDate, DimRoute, DimMode, DimStatus
+    └── snowflake/    DimCity_Snowflaked, DimProvince, DimCountry
 ```
 
 ## How to run
-
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01`, `Week-02`, `Week-03` or `Week-04`), so the paths `data/` and `Images/` work.
-2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
-3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week. Week 3 needs no Power BI. Week 4 notebooks run in Python alone, and its `.pbix` (steps in `Week-04/W4_PowerBI_Steps.md`) is optional to open.
-
-## Tools used
-
-- Python 3, pandas, matplotlib, openpyxl, Jupyter Notebook
-- Excel (formulas for the Week 2 staging sheets)
-- Power BI Desktop (Power Query, M code, Model view, Report view)
-- draw.io for the architecture diagrams
-- Git and GitHub
+1. Open the notebooks from inside the `Week-04` folder, so the `data/` and `ScreenShot/` paths work (the Power BI screenshots are shown in `Task-04`, `Task-07` and the Lab).
+2. `pip install pandas matplotlib openpyxl jupyter`
+3. Run the notebooks in order. Nothing is written back to `data/`.
