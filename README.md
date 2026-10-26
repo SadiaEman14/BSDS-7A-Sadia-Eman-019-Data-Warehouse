@@ -16,6 +16,7 @@ This repository contains my course assignments. Each week has its own folder.
 - [Week 2: DW lifecycle and architecture (PakFreight)](#week-2-dw-lifecycle-and-architecture-pakfreight)
 - [Week 3: Fact and dimension tables (PakFreight)](#week-3-fact-and-dimension-tables-pakfreight)
 - [Week 4: Star vs snowflake and Power BI relationships (PakFreight)](#week-4-star-vs-snowflake-and-power-bi-relationships-pakfreight)
+- [Week 5: The ETL process (PakFreight)](#week-5-the-etl-process-pakfreight)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [Tools used](#tools-used)
@@ -281,6 +282,76 @@ The **PakFreight** star from Week 3 is now judged and wired: is a snowflake wort
 - T3: the snowflake is charged for both tables it adds (`DimProvince` and `DimCountry`). Counting only `DimProvince` would give +4 bytes at 15 rows, so the sign depends on counting every added table.
 - T4: I use answer 1, so checks 1 to 5 read 6 / 6 / 6 / 5 / 1 (answer 2 would give 7 / 6 / 0).
 
+## Week 5: The ETL process (PakFreight)
+
+Weeks 2 to 4 built the PakFreight star by hand. Week 5 builds the machine that rebuilds it without me, so that tomorrow night's files load with no edits. The deliverable is **seventeen steps, in the right order, each with a name**. The totals never move on night one (34 rows, 578,650 kg, PKR 4,808,000). Every task is a separate notebook, the brief's Excel workbook is filled in, and the lab is done in **Python (pandas)**. Details: [`Week-05/README.md`](Week-05/README.md).
+
+| Task | Topic | File |
+|---|---|---|
+| 1 | Defect census (10 defects, loud or quiet) | [`Task-01`](Week-05/Task-01.ipynb) |
+| 2 | Stage ownership (Extract, Transform, Load, Violation) | [`Task-02`](Week-05/Task-02.ipynb) |
+| 3 | Order the seventeen steps, defend three constraints | [`Task-03`](Week-05/Task-03.ipynb) |
+| 4 | Row arithmetic (37, 35, 34) and reading the gap | [`Task-04`](Week-05/Task-04.ipynb) |
+| 5 | The locale trap (12 date strings, two locales) | [`Task-05`](Week-05/Task-05.ipynb) |
+| 6 | Loud or quiet (6 failures) | [`Task-06`](Week-05/Task-06.ipynb) |
+| 7 | Definition of done (8 checks and the refresh test) | [`Task-07`](Week-05/Task-07.ipynb) |
+| Lab | The ETL pipeline in Python, with the written part | [`Lab-ETL-Python`](Week-05/Lab-ETL-Python.ipynb) |
+| Script | The same pipeline as one file | [`W5_Su92-BSDSM-F23-019.py`](Week-05/W5_Su92-BSDSM-F23-019.py) |
+| Workbook | All seven tasks, T7 reads **8 / 8** and the refresh test **6 / 6** | [`W5_ETL_Su92-BSDSM-F23-019.xlsx`](Week-05/W5_ETL_Su92-BSDSM-F23-019.xlsx) |
+
+### Task 1: Defect census
+- **1 loud, 7 quiet, 1 both, and 1 row that is not a defect.** The loud one is the two rail title rows. The "both" is the date locale.
+- Defect 10 (no mode column) is not a defect: the pipeline adds `ModeKey` from the source file.
+- Counted from the files: 8 of 35 status values have stray spaces, 17 spellings of 3 statuses, 23 aliases for 14 cities.
+
+### Task 2: Stage ownership
+- Extract 2, Transform 4, Load 2, **Violation 4** (activities 2, 5, 10 and 12).
+- Staging is never user-facing because it still holds duplicates, the TOTAL footer and unmatched keys. In Power Query the setting is *Enable load*.
+
+### Task 3: Order the seventeen steps
+- 3 Extract, 10 Transform and 4 Load steps. **10 run per source and 7 run once.** The rule is: shape, then text, then type, then keys.
+- The price of breaking each constraint:
+
+| Constraint | If broken |
+|---|---|
+| Rename before append | 20 columns instead of 7 |
+| Trim before dedup | 36 rows and 591,550 kg on night two |
+| Convert tons before append | 283,695.25 kg |
+
+### Task 4: Row arithmetic
+- Ladder: **37 landed**, **35 appended** (584,750 kg), **34 loaded** (578,650 kg).
+- Each wrong total names its missing step: 283,695.25 is tons not converted, 584,750 is the duplicate `RD-505` kept, 661,650 is the TOTAL footer loaded.
+
+### Task 5: The locale trap
+- Under US settings **10 rows land in the wrong month, 1 is right by luck and 1 errors** (`13/02/2026`). Only the marine file is exposed (12 of the 34 loaded rows).
+- Both totals still pass, because a date never enters a sum. The fix is an explicit format (`%d/%m/%Y`), and check 4 catches it if I forget.
+
+### Task 6: Loud or quiet
+- 1 loud, 4 quiet, 1 both. A double run gives 68 rows and 1,157,300 kg with no error, so most of the engineering effort goes into turning quiet failures into loud ones.
+
+### Task 7: Definition of done
+- **All 8 checks pass** on night one, and the `-1` count is 0 (I checked all 23 spellings against the alias map).
+- **Refresh test on night two: 6 of 6 pass** with no step edited. The new `RD-513` row (Chaman Border) has no alias, so it stays in the fact table on key `-1` and is counted, not deleted.
+
+| Measure | Night one | Night two |
+|---|---|---|
+| Rows in `FactShipment` | 34 | 35 |
+| `SUM(WeightKG)` | 578,650 | 584,950 |
+| `SUM(FreightCostPKR)` | 4,808,000 | 4,860,000 |
+| Rows on a `-1` key | 0 | 1 |
+
+![Refresh test, before and after](Week-05/ScreenShot/Refresh_test.png)
+
+### Lab: the pipeline in Python
+- The four items the brief asks for in place of the applied-steps pane: a named `STEPS` list that keeps every frame, `format="%d/%m/%Y"`, `drop_duplicates(subset=["ShipmentID"])`, and `how="left"` then `fillna(-1)`.
+- Step lists: marine 7, rail 8, road 9. The eight checks are assertions in the script, and the published `FactShipment` is identical to the Week 4 file.
+
+### Assumptions I made (Week 5)
+- Lab done in Python, not Power Query, so there is no `.pbix`. The script is submitted in its place.
+- Defect 9 (duplicates) is classed as **Conform**, because it decides that one real shipment is one row.
+- I worked alone, so the workbook carries my roll number where the brief says team number.
+- `night2` was opened only after all eight checks passed on night one.
+
 ---
 
 ## Repository structure
@@ -354,9 +425,39 @@ Data-Warehouse/
 │       ├── DimMode.csv
 │       ├── DimStatus.csv
 │       └── CityMap_conformed.csv
-└── Week-04/
+├── Week-04/
+│   ├── README.md
+│   ├── W4_PowerBI_Steps.md
+│   ├── Task-01.ipynb
+│   ├── Task-02.ipynb
+│   ├── Task-03.ipynb
+│   ├── Task-04.ipynb
+│   ├── Task-05.ipynb
+│   ├── Task-06.ipynb
+│   ├── Task-07.ipynb
+│   ├── Lab-PowerBI-Python.ipynb
+│   ├── W4_Schema_su92-bsdsm-f23-019.xlsx
+│   ├── W4_Su92-BSDSM-F23-019.pbix
+│   ├── ScreenShot/
+│   │   ├── PBI_01_model_view.png
+│   │   ├── PBI_02_measures.png
+│   │   └── PBI_03_report_page.png
+│   └── data/
+│       ├── Shipments_Unified.csv
+│       ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
+│       ├── star/
+│       │   ├── FactShipment.csv
+│       │   ├── DimCity.csv
+│       │   ├── DimDate.csv
+│       │   ├── DimRoute.csv
+│       │   ├── DimMode.csv
+│       │   └── DimStatus.csv
+│       └── snowflake/
+│           ├── DimCity_Snowflaked.csv
+│           ├── DimProvince.csv
+│           └── DimCountry.csv
+└── Week-05/
     ├── README.md
-    ├── W4_PowerBI_Steps.md
     ├── Task-01.ipynb
     ├── Task-02.ipynb
     ├── Task-03.ipynb
@@ -364,40 +465,39 @@ Data-Warehouse/
     ├── Task-05.ipynb
     ├── Task-06.ipynb
     ├── Task-07.ipynb
-    ├── Lab-PowerBI-Python.ipynb
-    ├── W4_Schema_su92-bsdsm-f23-019.xlsx
-    ├── W4_Su92-BSDSM-F23-019.pbix
+    ├── Lab-ETL-Python.ipynb
+    ├── W5_Su92-BSDSM-F23-019.py
+    ├── W5_ETL_Su92-BSDSM-F23-019.xlsx
     ├── ScreenShot/
-    │   ├── PBI_01_model_view.png
-    │   ├── PBI_02_measures.png
-    │   └── PBI_03_report_page.png
+    │   └── Refresh_test.png
     └── data/
-        ├── Shipments_Unified.csv
-        ├── PakFreight_W4_SchemaLab_STUDENT.xlsx
-        ├── star/
-        │   ├── FactShipment.csv
-        │   ├── DimCity.csv
+        ├── PakFreight_W5_ETLLab_STUDENT.xlsx
+        ├── alias_lookup.csv
+        ├── dims/
         │   ├── DimDate.csv
-        │   ├── DimRoute.csv
+        │   ├── DimCity.csv
         │   ├── DimMode.csv
-        │   └── DimStatus.csv
-        └── snowflake/
-            ├── DimCity_Snowflaked.csv
-            ├── DimProvince.csv
-            └── DimCountry.csv
+        │   ├── DimStatus.csv
+        │   └── DimRoute.csv
+        └── source/
+            ├── marine_shipments.csv
+            ├── rail_shipments.xlsx
+            ├── road_shipments.csv
+            └── night2/   (the same three files)
 ```
 
 ## How to run
 
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-04`), so the paths `data/`, `Images/` and `ScreenShot/` work.
+1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-05`), so the paths `data/`, `Images/` and `ScreenShot/` work.
 2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
 3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`.
+4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`. Week 5 needs no Power BI either: run the notebooks in order, or run the whole pipeline with `python W5_Su92-BSDSM-F23-019.py` from inside `Week-05`.
 
 ## Tools used
 
 - Python 3, pandas, matplotlib, openpyxl, Jupyter Notebook
 - Excel (formulas for the Week 2 staging sheets)
 - Power BI Desktop (Power Query, M code, Model view, DAX measures, Report view)
+- pandas ETL pipeline with named steps and assertion checks (Week 5)
 - draw.io for the architecture diagrams
 - Git and GitHub
