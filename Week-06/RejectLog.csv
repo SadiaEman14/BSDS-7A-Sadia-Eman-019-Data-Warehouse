@@ -1,0 +1,25 @@
+RejectID,RunTimestamp,SourceFile,SourceLine,FailedColumn,FailedValue,Reason,RawRecord
+1,2026-11-03 13:43:35,marine_march.csv,11,WeightKG,approx 7000,"WeightKG is text, not a number",MR-2901|09/03/2026|Port Qasim|Faisalabad Dry Port|approx 7000|156000|IN TRANSIT|CU-138
+2,2026-11-03 13:43:35,marine_march.csv,52,ShipDate,00/00/0000,"ShipDate does not parse, or is outside the month",MR-2903|00/00/0000|Port Qasim|Multan|16500|125500|IN TRANSIT|CU-902
+3,2026-11-03 13:43:35,marine_march.csv,91,ShipmentID,,ShipmentID is blank,|07/03/2026|Gwadar Port|Karachi Cantt|15500|118000|DELIVERED|CU-121
+4,2026-11-03 13:43:35,marine_march.csv,93,ShipDate,2026/13/04,"ShipDate does not parse, or is outside the month",MR-2905|2026/13/04|Port Qasim|Lahore Dry Port|20500|156000|DELIVERED|CU-906
+5,2026-11-03 13:43:35,marine_march.csv,189,ShipmentID,,ShipmentID is blank,|06/03/2026|Karachi Port|Peshawar|14500|110000|DELAYED|CU-138
+6,2026-11-03 13:43:35,marine_march.csv,218,ShipDate,32/03/2026,"ShipDate does not parse, or is outside the month",MR-2904|32/03/2026|Karachi Port|Sialkot Dry Port|13500|102500|DELAYED|CU-138
+7,2026-11-03 13:43:35,marine_march.csv,240,WeightKG,see note,"WeightKG is text, not a number",MR-2902|11/03/2026|Gwadar Port|Quetta|see note|137000|DELAYED|CU-114
+8,2026-11-03 13:43:35,rail_march.xlsx,41,WeightKG,-32.5,WeightKG is not greater than zero,46904|2026-03-27 00:00:00|Karachi Cantt|Peshawar Cantt|-32.5|305500|Delivered|CU-902
+9,2026-11-03 13:43:35,rail_march.xlsx,56,WeightKG,TBC,"WeightKG is text, not a number",46902|2026-03-18 00:00:00|Karachi Cantt|Multan|TBC|284500|Delivered|CU-135
+10,2026-11-03 13:43:35,rail_march.xlsx,88,WeightKG,--,"WeightKG is text, not a number",46901|2026-03-24 00:00:00|Pipri Marshalling Yard|Faisalabad|--|282000|In Transit|CU-118
+11,2026-11-03 13:43:35,rail_march.xlsx,160,ShipDate,32/03/2026,"ShipDate does not parse, or is outside the month",46903|32/03/2026|Pipri Marshalling Yard|Lahore|26.5|249000|Delivered|CU-107
+12,2026-11-03 13:43:35,rail_march.xlsx,163,WeightKG,-30,WeightKG is not greater than zero,46905|2026-03-07 00:00:00|Pipri Marshalling Yard|Rawalpindi|-30|282000|Delivered|CU-117
+13,2026-11-03 13:43:35,road_march.csv,26,ShipDate,31/02/2026,"ShipDate does not parse, or is outside the month",rd-5907|31/02/2026|Lahore|Islamabad|6300|44500|delivered|CU-123
+14,2026-11-03 13:43:35,road_march.csv,48,WeightKG,unknown,"WeightKG is text, not a number",rd-5903|2026-03-29|Quetta|Karachi|unknown|49000|in transit|CU-904
+15,2026-11-03 13:43:35,road_march.csv,145,WeightKG,-7200,WeightKG is not greater than zero,rd-5908|2026-03-29|Karachi|Hyderabad|-7200|51000|in transit|CU-906
+16,2026-11-03 13:43:35,road_march.csv,194,ShipDate,Mar-2026,"ShipDate does not parse, or is outside the month",rd-5906|Mar-2026|Rawalpindi|Abbottabad|7100|50500|delivered|CU-128
+17,2026-11-03 13:43:35,road_march.csv,214,WeightKG,-6300,WeightKG is not greater than zero,rd-5910|2026-03-16|Multan|Lahore|-6300|44500|in transit|CU-107
+18,2026-11-03 13:43:35,road_march.csv,314,WeightKG,1.2e4,"WeightKG is text, not a number",rd-5901|2026-03-10|Karachi|Sukkur|1.2e4|40500|delivered|CU-127
+19,2026-11-03 13:43:35,road_march.csv,315,WeightKG,-5700,WeightKG is not greater than zero,rd-5909|2026-03-28|Lahore|Faisalabad|-5700|40500|delayed|CU-130
+20,2026-11-03 13:43:35,road_march.csv,538,ShipmentID,,ShipmentID is blank,|2026-03-15|Islamabad|Peshawar|5600|40000|delivered|CU-138
+21,2026-11-03 13:43:35,road_march.csv,558,WeightKG,n/a,"WeightKG is text, not a number",rd-5902|2026-03-17|Lahore|Sialkot|n/a|39000|in transit|CU-111
+22,2026-11-03 13:43:35,road_march.csv,608,WeightKG,see note,"WeightKG is text, not a number",rd-5905|2026-03-27|Lahore|Gujranwala|see note|51000|delayed|CU-120
+23,2026-11-03 13:43:35,road_march.csv,699,WeightKG,approx 7000,"WeightKG is text, not a number",rd-5904|2026-03-16|Faisalabad|Multan|approx 7000|42500|delayed|CU-103
+24,2026-11-03 13:43:35,road_march.csv,706,ShipmentID,,ShipmentID is blank,|2026-03-25|Karachi|Sukkur|6200|44000|delivered|CU-112
