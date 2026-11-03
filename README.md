@@ -17,6 +17,7 @@ This repository contains my course assignments. Each week has its own folder.
 - [Week 3: Fact and dimension tables (PakFreight)](#week-3-fact-and-dimension-tables-pakfreight)
 - [Week 4: Star vs snowflake and Power BI relationships (PakFreight)](#week-4-star-vs-snowflake-and-power-bi-relationships-pakfreight)
 - [Week 5: The ETL process (PakFreight)](#week-5-the-etl-process-pakfreight)
+- [Week 6: Query optimization and data quality (PakFreight)](#week-6-query-optimization-and-data-quality-pakfreight)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [Tools used](#tools-used)
@@ -352,6 +353,79 @@ Weeks 2 to 4 built the PakFreight star by hand. Week 5 builds the machine that r
 - I worked alone, so the workbook carries my roll number where the brief says team number.
 - `night2` was opened only after all eight checks passed on night one.
 
+## Week 6: Query optimization and data quality (PakFreight)
+
+March closed and the volume went up thirty-five times. The dashboard was slow, the board had been told PakFreight served 46 customers (it has 40), and some rows could not be fixed by any transform. Week 5's rule, that nothing is dropped silently, becomes arithmetic this week:
+
+```
+rows extracted  =  rows loaded  +  rows rejected  +  rows removed as duplicates
+      1,284     =    1,200     +        24        +          60
+```
+
+Every task is a separate notebook, the brief's Excel workbook is filled in, and the lab is done in **Python (pandas)**. Details: [`Week-06/README.md`](Week-06/README.md).
+
+| Task | Topic | File |
+|---|---|---|
+| 1 | Carry-forward audit (15 claims, 3 true) | [`Task-01`](Week-06/Task-01.ipynb) |
+| 2 | Profile before you touch (105 rule failures) | [`Task-02`](Week-06/Task-02.ipynb) |
+| 3 | The reject contract (24 / 21 / 60 / 3) and the RejectLog schema | [`Task-03`](Week-06/Task-03.ipynb) |
+| 4 | The reconciliation identity and four wrong totals | [`Task-04`](Week-06/Task-04.ipynb) |
+| 5 | Four definitions of duplicate, and 46 vs 40 customers | [`Task-05`](Week-06/Task-05.ipynb) |
+| 6 | Selectivity, the index, its cost on write, the join path | [`Task-06`](Week-06/Task-06.ipynb) |
+| 7 | Definition of done (ten checks) and the `-1` counts | [`Task-07`](Week-06/Task-07.ipynb) |
+| Lab | The dual-route load in Python | [`Lab-ETL-Python`](Week-06/Lab-ETL-Python.ipynb) |
+| Script | The same pipeline as one file | [`W6_Su92-BSDSM-F23-019.py`](Week-06/W6_Su92-BSDSM-F23-019.py) |
+| Workbook | All seven tasks, T7 reads **10 / 10** | [`W6_Quality_Su92-BSDSM-F23-019.xlsx`](Week-06/W6_Quality_Su92-BSDSM-F23-019.xlsx) |
+| Tables | Fact (1,200 rows), reject table (24 rows) | [`FactShipment_March.csv`](Week-06/FactShipment_March.csv), [`RejectLog.csv`](Week-06/RejectLog.csv) |
+| One page | In my own words | [`W6_OnePage_Su92-BSDSM-F23-019.docx`](Week-06/W6_OnePage_Su92-BSDSM-F23-019.docx) |
+
+### Task 1: Carry-forward audit
+- Claims 1, 5 and 10 are true. The other 12 are false and each has a number beside it.
+- The two I was slowest on: the negatives (5 negative weights are errors, 3 negative costs are credit notes) and the business key (it gives 1,198 rows, not 1,200).
+
+### Task 2: Profile
+- All eight contract columns profiled before any transform. The rule failures add up to **105**.
+- `StatusRaw` overstates its problem most: 25 strings, 6 after trim and case, only 7 rows fail.
+
+### Task 3: Reject contract
+- **24** rejected, **21** routed to Unknown, **60** removed as duplicates, **3** loaded untouched (the credit notes).
+- My `RejectLog` schema has 8 columns: RejectID, RunTimestamp, SourceFile, SourceLine, FailedColumn, FailedValue, Reason, RawRecord, so a row can be fixed at the source and put through again.
+
+### Task 4: Reconciliation
+- Ladder by row, kilogram and rupee, with the identity at exactly zero.
+- The four wrong students are reproduced in code: dedup before trim (1,212), rail tonnes never multiplied (8,603,247.75 kg), text weights loaded (1,209 rows) and an inner join that deleted the unresolved cities (1,186).
+
+### Task 5: Duplicates
+- The four definitions leave 1,212, 1,212, 1,200 and 1,198 rows. Definition 4 destroys two real consignment pairs.
+- Customers: 46 in the registry, 46 in the fact, **40** businesses, 41 rows in `DimCustomer`. The duplication is in the dimension, so the weight and cost totals do not move.
+
+### Task 6: Index and join path
+- **DateKey** is the index I would build. `ShipmentID` is perfectly selective but never filtered, and `ModeKey` is filtered but has only 3 values.
+- Cost on write: 1,200 index entries per index per load.
+- Join path: star 1,200 probes, snowflake 3,600.
+
+### Task 7: Definition of done
+- **All 10 checks pass.** The `-1` counts are written as numbers: **14** rows on the Unknown city (Keti Bandar Jetty, Kotri Junction, Wagah Border, Taftan Crossing, Torkham Gate, Chaman Border) and **7** on the Unknown status (Held at Customs, RTO, Hold).
+- Deleting the 14 city rows would have hidden 195,150 kg and left the dashboard green at 1,186 rows.
+
+| Measure | Result |
+|---|---|
+| Rows in `FactShipment_March` | 1,200 |
+| `SUM(WeightKG)` | 17,542,050 kg |
+| `SUM(FreightCostPKR)` | PKR 147,037,000 |
+| `DimCustomer` (excluding Unknown) | 40 |
+| `DimDate` | 90 (the shipped file had 28) |
+
+### Lab: the dual route in Python
+- One append, then a split: rejects go to `RejectLog` with a reason, the rest is trimmed, deduplicated, conformed and keyed. Every step is named in the script (`STEPS`) and the ten checks are assertions.
+- `DimCustomer` and `DimDate` had to be built (the shipped `DimDate` was a stale February file). They are saved in `Week-06/star/`.
+
+### Assumptions I made (Week 6)
+- Lab done in Python, not Power BI, so there is no `.pbix`. The script is submitted in its place.
+- The brief says student 3's cost is also exact. On my data the nine text-weight rows carry PKR 1,081,500, so check 6 would move too. The weight is exact either way.
+- A value such as `1.2e4` in a weight column is treated as text, not as a number.
+- The optional February refresh was not run, because the February files are not in the data folder.
+
 ---
 
 ## Repository structure
@@ -456,7 +530,35 @@ Data-Warehouse/
 │           ├── DimCity_Snowflaked.csv
 │           ├── DimProvince.csv
 │           └── DimCountry.csv
-└── Week-05/
+├── Week-05/
+│   ├── README.md
+│   ├── Task-01.ipynb
+│   ├── Task-02.ipynb
+│   ├── Task-03.ipynb
+│   ├── Task-04.ipynb
+│   ├── Task-05.ipynb
+│   ├── Task-06.ipynb
+│   ├── Task-07.ipynb
+│   ├── Lab-ETL-Python.ipynb
+│   ├── W5_Su92-BSDSM-F23-019.py
+│   ├── W5_ETL_Su92-BSDSM-F23-019.xlsx
+│   ├── ScreenShot/
+│   │   └── Refresh_test.png
+│   └── data/
+│       ├── PakFreight_W5_ETLLab_STUDENT.xlsx
+│       ├── alias_lookup.csv
+│       ├── dims/
+│       │   ├── DimDate.csv
+│       │   ├── DimCity.csv
+│       │   ├── DimMode.csv
+│       │   ├── DimStatus.csv
+│       │   └── DimRoute.csv
+│       └── source/
+│           ├── marine_shipments.csv
+│           ├── rail_shipments.xlsx
+│           ├── road_shipments.csv
+│           └── night2/   (the same three files)
+└── Week-06/
     ├── README.md
     ├── Task-01.ipynb
     ├── Task-02.ipynb
@@ -466,38 +568,37 @@ Data-Warehouse/
     ├── Task-06.ipynb
     ├── Task-07.ipynb
     ├── Lab-ETL-Python.ipynb
-    ├── W5_Su92-BSDSM-F23-019.py
-    ├── W5_ETL_Su92-BSDSM-F23-019.xlsx
-    ├── ScreenShot/
-    │   └── Refresh_test.png
+    ├── W6_Su92-BSDSM-F23-019.py
+    ├── W6_Quality_Su92-BSDSM-F23-019.xlsx
+    ├── W6_OnePage_Su92-BSDSM-F23-019.docx
+    ├── FactShipment_March.csv
+    ├── RejectLog.csv
+    ├── star/
+    │   ├── DimCustomer.csv
+    │   └── DimDate.csv
     └── data/
-        ├── PakFreight_W5_ETLLab_STUDENT.xlsx
+        ├── PakFreight_W6_QualityLab_STUDENT.xlsx
         ├── alias_lookup.csv
-        ├── dims/
-        │   ├── DimDate.csv
-        │   ├── DimCity.csv
-        │   ├── DimMode.csv
-        │   ├── DimStatus.csv
-        │   └── DimRoute.csv
-        └── source/
-            ├── marine_shipments.csv
-            ├── rail_shipments.xlsx
-            ├── road_shipments.csv
-            └── night2/   (the same three files)
+        ├── customers_master.csv
+        ├── dims/   (DimCity, DimDate, DimMode, DimRoute, DimStatus)
+        └── march/
+            ├── marine_march.csv
+            ├── rail_march.xlsx
+            └── road_march.csv
 ```
 
 ## How to run
 
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-05`), so the paths `data/`, `Images/` and `ScreenShot/` work.
+1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-06`), so the paths `data/`, `Images/` and `ScreenShot/` work.
 2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
 3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`. Week 5 needs no Power BI either: run the notebooks in order, or run the whole pipeline with `python W5_Su92-BSDSM-F23-019.py` from inside `Week-05`.
+4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`. Week 5 needs no Power BI either: run the notebooks in order, or run the whole pipeline with `python W5_Su92-BSDSM-F23-019.py` from inside `Week-05`. Week 6 also needs no Power BI: run `py W6_Su92-BSDSM-F23-019.py` from inside `Week-06` to print the ladder, assert the ten checks and write the CSVs.
 
 ## Tools used
 
 - Python 3, pandas, matplotlib, openpyxl, Jupyter Notebook
 - Excel (formulas for the Week 2 staging sheets)
 - Power BI Desktop (Power Query, M code, Model view, DAX measures, Report view)
-- pandas ETL pipeline with named steps and assertion checks (Week 5)
+- pandas ETL pipeline with named steps and assertion checks (Week 5 and Week 6)
 - draw.io for the architecture diagrams
 - Git and GitHub
