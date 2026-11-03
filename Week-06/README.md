@@ -60,7 +60,19 @@ I did the lab in **Python (pandas)**, which the brief allows for full marks (`pi
 | Dimensions | 40 businesses + Unknown, and 90 dates | [`star/DimCustomer.csv`](star/DimCustomer.csv), [`star/DimDate.csv`](star/DimDate.csv) |
 | One page | In my own words | [`W6_OnePage_Su92-BSDSM-F23-019.docx`](W6_OnePage_Su92-BSDSM-F23-019.docx) |
 
-The source files sit in [`data/`](data/). `build_xlsx.py` is the helper that filled the workbook's cream cells from the pipeline output.
+The source files sit in [`data/`](data/).
+
+### Hand-in checklist (against the brief)
+
+| What the brief asks for | Where it is | Done |
+|---|---|---|
+| `W6_Quality_<roll>.xlsx`, all seven tasks, T7 at 10 / 10 | `W6_Quality_Su92-BSDSM-F23-019.xlsx` | Yes |
+| `W6_<roll>.py` (pandas): named steps, four ladder numbers printed, ten checks asserted | `W6_Su92-BSDSM-F23-019.py` | Yes |
+| `FactShipment_March.csv` (1,200 rows) | `FactShipment_March.csv` | Yes |
+| `RejectLog.csv` (24 rows) | `RejectLog.csv` | Yes |
+| One page in my own words | `W6_OnePage_Su92-BSDSM-F23-019.docx` | Yes |
+
+Lab definition of done: `DimCustomer` (40 + Unknown) and `DimDate` (90 rows, gapless) are in [`star/`](star/).
 
 ---
 
@@ -122,7 +134,7 @@ Every step has a name in the script (`STEPS`), and the order follows the Week 5 
 
 ```bash
 pip install pandas openpyxl
-python W6_Su92-BSDSM-F23-019.py      # prints the ladder, asserts the ten checks, writes the CSVs
+py W6_Su92-BSDSM-F23-019.py          # prints the ladder, asserts the ten checks, writes the CSVs
 ```
 
 The notebooks run the same script and then explain each result. The optional February refresh from the brief was not run, because the February files are not in this folder.
