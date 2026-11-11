@@ -474,7 +474,7 @@ Every task is a separate notebook, the brief's Excel workbook is filled in, and 
 - **883,350 kg** of March freight would change province under an overwrite. The Difference column shows only 552,900 kg because one customer moves in while two move out.
 
 ### Task 6: OLAP
-- Ten figures read off the integrated model, all pass. Courier is a new mode at 31.22 PKR per kg and lifts the blended cost per kg from 8.46 to **8.82**.
+- Ten figures read off the integrated model, all pass. Courier is a new mode at 31.22 PKR per kg and lifts the blended cost per kg from 8.38 (March) to **8.82**. Without Courier, April reads 8.46.
 - The province x month aggregate has 12 occupied cells, and a Type 2 change makes it stale for every period the customer ever shipped in.
 
 ### Task 7: Index
@@ -637,32 +637,32 @@ Data-Warehouse/
 │           ├── road_shipments.csv
 │           └── night2/   (the same three files)
 ├── Week-06/
-    ├── README.md
-    ├── Task-01.ipynb
-    ├── Task-02.ipynb
-    ├── Task-03.ipynb
-    ├── Task-04.ipynb
-    ├── Task-05.ipynb
-    ├── Task-06.ipynb
-    ├── Task-07.ipynb
-    ├── Lab-ETL-Python.ipynb
-    ├── W6_Su92-BSDSM-F23-019.py
-    ├── W6_Quality_Su92-BSDSM-F23-019.xlsx
-    ├── W6_OnePage_Su92-BSDSM-F23-019.docx
-    ├── FactShipment_March.csv
-    ├── RejectLog.csv
-    ├── star/
-    │   ├── DimCustomer.csv
-    │   └── DimDate.csv
-    └── data/
-        ├── PakFreight_W6_QualityLab_STUDENT.xlsx
-        ├── alias_lookup.csv
-        ├── customers_master.csv
-        ├── dims/   (DimCity, DimDate, DimMode, DimRoute, DimStatus)
-        └── march/
-            ├── marine_march.csv
-            ├── rail_march.xlsx
-            └── road_march.csv
+│   ├── README.md
+│   ├── Task-01.ipynb
+│   ├── Task-02.ipynb
+│   ├── Task-03.ipynb
+│   ├── Task-04.ipynb
+│   ├── Task-05.ipynb
+│   ├── Task-06.ipynb
+│   ├── Task-07.ipynb
+│   ├── Lab-ETL-Python.ipynb
+│   ├── W6_Su92-BSDSM-F23-019.py
+│   ├── W6_Quality_Su92-BSDSM-F23-019.xlsx
+│   ├── W6_OnePage_Su92-BSDSM-F23-019.docx
+│   ├── FactShipment_March.csv
+│   ├── RejectLog.csv
+│   ├── star/
+│   │   ├── DimCustomer.csv
+│   │   └── DimDate.csv
+│   └── data/
+│       ├── PakFreight_W6_QualityLab_STUDENT.xlsx
+│       ├── alias_lookup.csv
+│       ├── customers_master.csv
+│       ├── dims/   (DimCity, DimDate, DimMode, DimRoute, DimStatus)
+│       └── march/
+│           ├── marine_march.csv
+│           ├── rail_march.xlsx
+│           └── road_march.csv
 └── Week-07/
     ├── README.md
     ├── Task-01.ipynb  ...  Task-08.ipynb
