@@ -60,7 +60,7 @@ I did the lab in **Python (pandas)** (`pip install pandas openpyxl`). Every task
 | Fact tables | 1,700 and 2,934 rows | [`FactShipment_April.csv`](FactShipment_April.csv), [`FactShipment_FebToApril.csv`](FactShipment_FebToApril.csv) |
 | Reject table | 35 rows | [`RejectLog_April.csv`](RejectLog_April.csv) |
 | Dimensions | `DimCustomer` (47), `DimDate` (120), `DimRoute` (24 + Unknown), `DimMode` (4 + Unknown) | [`DimCustomer.csv`](DimCustomer.csv), [`star/`](star/) |
-| One page | In my own words | [`W7_OnePage_Su92-BSDSM-F23-019.docx`](W7_OnePage_Su92-BSDSM-F23-019.docx) (+ PDF) |
+| One page | In my own words | [`W7_OnePage_Su92-BSDSM-F23-019.docx`](W7_OnePage_Su92-BSDSM-F23-019.pdf)|
 
 The source files sit in [`data/`](data/).
 
