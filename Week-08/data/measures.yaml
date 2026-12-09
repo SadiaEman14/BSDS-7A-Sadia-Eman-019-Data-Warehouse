@@ -1,0 +1,78 @@
+# Week 8 — the semantic layer contract (completed).
+#
+# Two measures were written for me. I wrote the other two (unknown_key_rate
+# and load_reject_rate) first, before filling the scorecard, because a
+# scorecard cannot be filled from a contract with holes in it.
+#
+# Every key below matters. `joins: LEFT` is not a style preference — an INNER
+# join to DimRoute silently drops 14 rows and 195,150 kg. `floor` is not
+# advice; it is enforced inside query_measure(), and it is the reason my
+# agent will decline to name a lane.
+
+cost_per_kg:
+  sql:    SUM(FreightCostPKR) / SUM(WeightKG)
+  grain:  shipment
+  by:     [DimMode, DimRoute, DimDate, DimStatus]
+  joins:  LEFT
+  floor:  10
+  unit:   PKR per kilogram
+  owner:  Head of Freight Operations
+  target: 8.31
+  amber:  8.35
+  red:    8.40
+
+delayed_rate:
+  sql:    COUNT(StatusKey = 3) / COUNT(*)
+  grain:  shipment
+  joins:  LEFT
+  note:   StatusKey 3 is the Delayed key in DimStatus. StatusKey -1 is NOT a delay. It is an unrecognised status.
+  unit:   percent
+  owner:  Head of Freight Operations
+  target: 10.00
+  amber:  10.25
+  red:    10.90
+
+# unknown_key_rate — written by me (the first missing measure in the shipped file).
+#   A row counts ONCE, however many keys it is missing. I checked the data
+#   before deciding: 14 rows have RouteKey = -1, 7 rows have StatusKey = -1,
+#   and no row has both (overlap 0), so the distinct count is 14 + 7 = 21.
+#   Counting a row twice would report 28 rows, a number that describes
+#   neither axis. Denominator is rows loaded in March (1,200).
+#   Thresholds: amber 1.10, red 1.50. The correct value is 1.7500% (RED).
+#   The route-only mistake reads 1.1667%, which would still be AMBER under
+#   these thresholds — wrong, but at least not GREEN. An amber above 1.1667%
+#   would have let that mistake read GREEN, and a red below 1.7500% would
+#   have made the correct value RED for the wrong reason. The thresholds
+#   were chosen with those two numbers in hand.
+unknown_key_rate:
+  sql:    COUNT(DISTINCT rows WHERE RouteKey = -1 OR StatusKey = -1) / COUNT(*)
+  grain:  shipment
+  by:     [DimRoute, DimStatus]
+  joins:  LEFT
+  denominator: rows loaded (March: 1,200)
+  count_once: a row with RouteKey = -1 AND StatusKey = -1 counts once
+  overlap_checked: 0 rows have both keys at -1, so distinct rows = 14 + 7 = 21
+  unit:   percent
+  owner:  Head of Freight Operations
+  target: 1.00
+  amber:  1.10
+  red:    1.50
+
+# load_reject_rate — written by me (the second missing measure in the shipped file).
+#   Denominator is rows EXTRACTED (1,284 from load_audit.csv), not rows
+#   loaded (1,200). The ladder still reconciles: 1,284 = 1,200 + 24 + 60.
+#   Thresholds: amber 2.50, red 4.00. The correct value is 1.8692% (GREEN).
+#   Counting the 60 duplicates as rejects would read 6.5421% (RED) — a
+#   pipeline in crisis when the pipeline is fine. The red threshold sits
+#   below 6.5421% so that mistake still flips the colour, and the amber
+#   sits above the 2.00% target so a small miss reads AMBER, not RED.
+load_reject_rate:
+  sql:    COUNT(rejected rows) / COUNT(rows extracted)
+  grain:  load batch
+  joins:  LEFT
+  denominator: rows extracted (BATCH-20260401: 1,284, from load_audit.csv)
+  unit:   percent
+  owner:  Head of Freight Operations
+  target: 2.00
+  amber:  2.50
+  red:    4.00

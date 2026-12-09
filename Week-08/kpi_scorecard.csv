@@ -1,0 +1,5 @@
+KPI,Actual,Target,Variance,State
+Cost per kg,8.3820,8.31,0.0720,AMBER
+Delayed rate,10.4167,10.00,0.4167,AMBER
+Unknown-key rate,1.7500,1.00,0.7500,RED
+Load reject rate,1.8692,2.00,-0.1308,GREEN

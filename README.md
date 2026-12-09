@@ -19,6 +19,7 @@ This repository contains my course assignments. Each week has its own folder.
 - [Week 5: The ETL process (PakFreight)](#week-5-the-etl-process-pakfreight)
 - [Week 6: Query optimization and data quality (PakFreight)](#week-6-query-optimization-and-data-quality-pakfreight)
 - [Week 7: Integration, history and OLAP (PakFreight)](#week-7-integration-history-and-olap-pakfreight)
+- [Week 8: Agentic BI (PakFreight)](#week-8-agentic-bi-pakfreight)
 - [Repository structure](#repository-structure)
 - [How to run](#how-to-run)
 - [Tools used](#tools-used)
@@ -506,6 +507,79 @@ Every task is a separate notebook, the brief's Excel workbook is filled in, and 
 
 ---
 
+## Week 8: Agentic BI (PakFreight)
+
+It is the first Monday in April. The PakFreight report pack has been live since Week 7 — fourteen pages, forty users, filterable by mode, lane, status and customer, refreshed nightly, correct. In March it was opened twice, both times to screenshot a chart for somebody else's deck. Cost per kilogram moved from **8.3090 to 8.3820 (+0.0730, +0.88%)** and nobody said a word, because a dashboard answers questions somebody already thought to ask, and only when somebody looks. This week is **push, not pull**: a monitoring agent that watches a number, notices a breach, drills the dimensions to find the slice that caused it, writes the explanation, and then states what it could not establish.
+
+Every task is a separate notebook, the brief's Excel workbook is filled in, and the lab is done in **Python (pandas)**. Details: [`Week-08/README.md`](Week-08/README.md).
+
+| Task | Topic | File |
+|---|---|---|
+| 1 | The tool registry — four tools, read-only enforced | [`Task-01`](Week-08/Task-01.ipynb) |
+| 2 | The scorecard — four KPIs, four states, two measures I wrote myself | [`Task-02`](Week-08/Task-02.ipynb) |
+| 3 | The loop — observe, then decompose, turn two depending on turn one | [`Task-03`](Week-08/Task-03.ipynb) |
+| 4 | Separate mix from rate, and make them reconcile to the move | [`Task-04`](Week-08/Task-04.ipynb) |
+| 5 | The volume floor, and the claim it takes away from you | [`Task-05`](Week-08/Task-05.ipynb) |
+| 6 | The honest report — and the kilograms I could not place | [`Task-06`](Week-08/Task-06.ipynb) |
+| Lab | The monitoring agent, end to end | [`Lab-Agent-Python`](Week-08/Lab-Agent-Python.ipynb) |
+| Agent | The tool registry, the loop and the stopping condition | [`agent.py`](Week-08/agent.py) |
+| Contract | The semantic layer, all four measures | [`measures.yaml`](Week-08/measures.yaml) |
+| Scorecard | Four KPIs, actual, target, variance, state | [`kpi_scorecard.csv`](Week-08/kpi_scorecard.csv) |
+| Log | Every tool call in order, written as the loop ran | [`agent_log.md`](Week-08/agent_log.md) |
+| Report | The breach, the cause, what could not be established | [`exception_report.md`](Week-08/exception_report.md) |
+| Workbook | All six tasks, the scorecard and the twelve checks, T12 reads **12 / 12** | [`W8_Agent_Su92-BSDSM-F23-019.xlsx`](Week-08/W8_Agent_Su92-BSDSM-F23-019.xlsx) |
+| Audit log | This audit, point by point against Sir's brief | [`AUDIT_LOG.md`](Week-08/AUDIT_LOG.md) |
+
+### Task 1: The tool registry
+- Four tools, and nothing else: `read_schema()`, `query_measure(metric, by, period)`, `run_sql(select_only, row_cap)` and `write_file(path, text)`. The agent has no `open()` on a fact file and no second definition of any measure — every number it reports comes through `query_measure()`, which reads `measures.yaml` on every call.
+- **What an agent actually is (L15):** four parts — a model, tools, context and a stopping condition — and the model is not the agent. The star is the accuracy ceiling: the grain, the **surrogate keys** and the Unknown member at -1 decide whether the agent can answer at all (Task-01, section 2).
+- `run_sql` refuses an UPDATE, a DELETE and a DROP by the function itself, before any database is touched. A SELECT runs and returns the three modes (240 Marine, 300 Rail, 660 Road rows).
+- The dimension-file quirk: the headers list fewer columns than the data rows carry, so a plain `pd.read_csv` cannot be trusted with them. I read the dimensions with the csv module, by column position, and keep only the first columns. The keys check out: RouteKey 1 is the Karachi -> Lahore lane (checked by key only), ModeKey 1/2/3 are Marine/Rail/Road, and StatusKey 3 is Delayed.
+
+### Task 2: The scorecard
+- I wrote the two missing measures first. `unknown_key_rate` counts distinct rows with RouteKey -1 **or** StatusKey -1, over rows loaded, amber 1.10, red 1.50. `load_reject_rate` counts rejected rows over rows extracted (1,284), amber 2.50, red 4.00.
+- **The unknown-count decision:** a row counts once. 14 rows have no lane, 7 have no recognised status, no row has both (overlap 0), so the distinct count is 21 and the rate is **1.7500%**.
+- The scorecard reads **8.3820 AMBER, 10.4167% AMBER, 1.7500% RED, 1.8692% GREEN** — two AMBER, one RED, one GREEN, exactly as the brief's self-check says. The ladder still reconciles: 1,284 = 1,200 + 24 + 60.
+- The four planted defects, reproduced in code: dropping the 3 credit notes takes cost/kg to 8.4142 (AMBER to RED); counting the 7 unknown-status rows as delayed takes the delayed rate to exactly 11.0000% (AMBER to RED); reporting only the route unknowns takes the unknown-key rate to 1.1667% (RED to AMBER); counting the 60 duplicates as rejects takes the reject rate to 6.5421% (GREEN to RED).
+
+### Task 3: The loop
+- Turn 1 observed the move: cost per kg 8.3090 in February, 8.3820 in March, **+0.0730 (+0.88%)**.
+- Turn 2 decomposed it by mode only because turn 1 returned a move — Rail's rate rose **+0.6634** while Marine fell 0.3017 and Road fell 0.8014, yet the total still went up.
+- The log has **12 entries, no duplicates**: schema, February, March, by-mode February, by-mode March, the three remaining scorecard KPIs (the March cost per kg is reused from turn 3), the scorecard write, the refused lane call, stop, and the report write. Every entry says why the next call was chosen.
+- The stopping condition, stated in code before anything ran: stop when (a) the explanation reconciles, (b) the call cap of 12 is reached, or (c) the evidence does not support a claim. This run stopped on (a) and (c).
+
+### Task 4: Separate mix from rate
+- Rate effect **+0.1243**, mix effect **-0.0513**, and 0.1243 + (-0.0513) = **+0.0730** exactly, asserted in code. Rates drove the rise; freight moving onto cheaper Road partly masked it.
+- Rail's rate contribution alone is +0.3385, more than four times the whole move — Rail is half the tonnage and its rate rose 0.6634.
+- **The trap:** Road's `share x rate` contribution is **+0.6645** and the three contributions sum exactly to the move — but Road's rate **fell** by 0.8014 per kg. Road contributes only because its share of tonnage rose 10.9 points. `share x rate` fuses two separate causes into one column, so the column cannot say which one happened. That sentence is arithmetically perfect and still not an explanation.
+
+### Task 5: The volume floor
+- With no floor, the top riser reads **+3.2175 per kg — off one February shipment**. Thirteen of February's 20 lanes carry exactly one shipment. That ranking is shown as an un-floored diagnostic only, not a claim; it is not a finding and no lane from it appears in the exception report.
+- The floor is 10, enforced **inside `query_measure()`**, so the lane call is refused for February and for March alike, before any number is computed.
+- **Lanes clearing a 10-shipment floor in both months: 0.** Lane-level month-on-month attribution is not supportable on this data, and saying so is the deliverable. The log records the attempt, the floor, and the decision not to claim.
+
+### Task 6: The honest report
+- **The breach is the Unknown-key rate: 1.7500% against a target of 1.00% — RED.** Cost per kg also moved (+0.0730), which is AMBER — the move the agent was built to notice, not a breach of the red threshold.
+- **The cause, with its arithmetic:** rate +0.1243, mix -0.0513, sum +0.0730. Rail's rate is the cause, because Rail is half the tonnage.
+- **What could not be established:** whether any single lane drove the rise. No lane is named in the report or in the log — the last cell of Task-06 checks that at runtime, reading every lane name from `DimRoute`.
+- **The kilograms I could not place: 195,150 kg on 14 rows, carrying PKR 1,649,500.** A further 7 rows could not be classified by status, and those rows have perfectly good lanes. The sentence "21 rows could not be attributed to a lane" is wrong: 14 rows could not be placed on a lane, and 7 rows could not be classified by status.
+
+### Lab: the monitoring agent, end to end
+- One call runs the whole loop and writes `kpi_scorecard.csv`, `agent_log.md` and `exception_report.md`.
+- **The twelve workbook checks pass 12 / 12, and the full expected-results check passes 23 / 23** — the two months, the by-mode table, the decomposition, the ceiling (Unknown members, credit notes, the INNER JOIN test: 8.3820 to 8.3812, dropping 195,150 kg), the volume floor, the dimensions (DimMode 4, DimRoute 21, DimStatus 4, DimDate 90), and the 31 March days present in the fact table. The twelve are also written into the filled workbook.
+- **Model use:** no language model chose the decomposition — it was chosen by the rate/mix formulas in `agent.py`. No API key was used. The +2 model bonus is not claimed.
+- **The QuickCheck** is done on paper in class and is not submitted here; its six questions are answered in the notebooks — Q1 in Task-01, section 2; Q2 in Task-03 and Task-04; Q3 in Task-04, section 6 and the exception report; Q4 in the Lab, section 4; Q5 in Task-05; Q6 in Task-06, section 7.
+
+### Assumptions I made (Week 8)
+- The lab is done in Python, not Power BI, so there is no `.pbix`. `agent.py` is submitted in its place, as the brief asks for the loop in code.
+- The two thresholds I chose myself are amber 1.10 / red 1.50 for the unknown-key rate and amber 2.50 / red 4.00 for the load reject rate, chosen with the defect magnitudes in hand (see Task-02).
+- The mix effect uses March's rates, as the brief's formula requires. Using February's rates for the mix effect gives +0.0033 and does not reconcile, so that turn is wrong.
+- The un-floored lane ranking in Task-05 is a diagnostic computed directly from the fact tables, not through `query_measure()`, and no lane from it is presented as a finding.
+- The notebooks and `agent.py` were written with the assistant's help, and I ran them myself. The numbers above come from my runs.
+- No language model chose the decomposition. The +2 model bonus is not claimed.
+- `measures.yaml` is completed in both places (root hand-in copy and `data/` contract copy, identical); the other `data/` files are verbatim from Sir and the STUDENT workbook original in `data/` is untouched.
+
+---
 ## Repository structure
 
 ```
@@ -663,7 +737,7 @@ Data-Warehouse/
 │           ├── marine_march.csv
 │           ├── rail_march.xlsx
 │           └── road_march.csv
-└── Week-07/
+├── Week-07/
     ├── README.md
     ├── Task-01.ipynb  ...  Task-08.ipynb
     ├── Lab-ETL-Python.ipynb
@@ -686,14 +760,33 @@ Data-Warehouse/
         ├── dims/   (DimCity, DimDate, DimMode, DimRoute, DimStatus)
         ├── carryforward/   (FactShipment_Feb, FactShipment_March, DimCustomer)
         └── april/   (marine, rail, road, courier_april.json)
+└── Week-08/
+    ├── README.md
+    ├── Task-01.ipynb  ...  Task-06.ipynb
+    ├── Lab-Agent-Python.ipynb
+    ├── agent.py
+    ├── measures.yaml
+    ├── kpi_scorecard.csv
+    ├── agent_log.md
+    ├── exception_report.md
+    ├── W8_Agent_Su92-BSDSM-F23-019.xlsx
+    ├── AUDIT_LOG.md
+    └── data/
+        ├── PakFreight_W8_AgentLab_STUDENT.xlsx
+        ├── FactShipment_Feb.csv
+        ├── FactShipment_March.csv
+        ├── kpi_scorecard_TEMPLATE.csv
+        ├── load_audit.csv
+        ├── measures.yaml
+        └── dims/   (DimCity, DimDate, DimMode, DimRoute, DimStatus, DimCustomer)
 ```
 
 ## How to run
 
-1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-07`), so the paths `data/`, `Images/` and `ScreenShot/` work.
+1. Clone the repository and open the notebooks from inside their week folder (`Week-01` to `Week-08`), so the paths `data/`, `Images/` and `ScreenShot/` work.
 2. Install the requirements: `pip install pandas openpyxl matplotlib jupyter`
 3. Week 2, Task 3: close the activity workbook in Excel first. The notebook only reads it, it never overwrites it.
-4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`. Week 5 needs no Power BI either: run the notebooks in order, or run the whole pipeline with `python W5_Su92-BSDSM-F23-019.py` from inside `Week-05`. Week 6 also needs no Power BI: run `py W6_Su92-BSDSM-F23-019.py` from inside `Week-06` to print the ladder, assert the ten checks and write the CSVs. Week 7 is the same: run `py W7_Su92-BSDSM-F23-019.py` from inside `Week-07` to print the ladder, assert the twelve checks, run the second-refresh test and write the CSVs.
+4. Week 1, Week 2 and Week 4: open the `.pbix` files with **Power BI Desktop** (Windows). If the data path breaks, go to Home, Transform data, Data source settings and point to the `data/` folder of that week (Week 4 reads `data/star/`). Week 3 needs no Power BI, everything runs in Python. In Week 4 the notebooks already show the Power BI screenshots, so Power BI is only needed to open the `.pbix`. Week 5 needs no Power BI either: run the notebooks in order, or run the whole pipeline with `python W5_Su92-BSDSM-F23-019.py` from inside `Week-05`. Week 6 also needs no Power BI: run `py W6_Su92-BSDSM-F23-019.py` from inside `Week-06` to print the ladder, assert the ten checks and write the CSVs. Week 7 is the same: run `py W7_Su92-BSDSM-F23-019.py` from inside `Week-07` to print the ladder, assert the twelve checks, run the second-refresh test and write the CSVs. Week 8 needs no Power BI: run `python agent.py` from inside `Week-08` to print the move, decomposition and scorecard and write the outputs, asserting 12/12 and 23/23.
 
 ## Tools used
 
